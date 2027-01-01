@@ -22,7 +22,7 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri ffmpeg >/dev/null
           export JAVA_TOOL_OPTIONS=-Dfabric.client.gametest.disableNetworkSynchronizer=true
-          timeout 1500 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --no-daemon --no-configuration-cache > client.log 2>&1 || tail -80 client.log
+          timeout 5400 xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClientGameTest --no-daemon --no-configuration-cache > client.log 2>&1 || tail -80 client.log
           grep -E 'FILM|Exception|extravillager' client.log | head -30
           grep -q 'FILM done' client.log
           ! grep -qE 'ReportedException|This crash report|Encountered an unexpected exception' client.log
@@ -30,9 +30,9 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/out /tmp/f
-          find . -path '*screenshots*' -name '*cut_*.png' -exec cp {} /tmp/f/ \;
+          find . -path '*screenshots*' -name '*cut_*.png' | while read -r p; do cp "$p" "/tmp/f/cut_${p##*cut_}"; done
           n=$(ls /tmp/f | wc -l); echo "frames $n"
-          if [ "$n" -gt 0 ]; then ffmpeg -loglevel error -framerate $(python3 -c "print($n/61)") -pattern_type glob -i '/tmp/f/*.png' -vf format=yuv420p -r 20 -crf 23 /tmp/out/intro.mp4; fi
+          if [ "$n" -gt 0 ]; then ffmpeg -loglevel error -framerate $(python3 -c "print($n/61)") -pattern_type glob -i '/tmp/f/*.png' -vf format=yuv420p -r 20 -crf 19 -maxrate 10M -bufsize 20M /tmp/out/intro.mp4; fi
           [ -f client.log ] && gzip -c client.log > /tmp/out/client.log.gz || true
       - name: Keep the jar and logs
         if: always()
