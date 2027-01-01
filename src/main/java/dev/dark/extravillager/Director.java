@@ -2,6 +2,7 @@ package dev.dark.extravillager;
 
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -49,6 +50,11 @@ public final class Director {
             VillagerProfession.MASON, VillagerProfession.BUTCHER, VillagerProfession.FLETCHER};
 
     private Director() {
+    }
+
+    /** must run at start-up: a world load drops saved data whose type is not yet registered */
+    public static void register() {
+        ServerTickEvents.END_SERVER_TICK.register(Director::tick);
     }
 
     public static Story story(MinecraftServer server) {

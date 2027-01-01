@@ -3,7 +3,6 @@ package dev.dark.extravillager;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -23,7 +22,7 @@ public class ExtraVillagerMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        ServerTickEvents.END_SERVER_TICK.register(Director::tick);
+        Director.register();
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> server.execute(() -> {
             if (Director.story(server) == null) {
                 handler.player.setGameMode(GameType.SURVIVAL);
