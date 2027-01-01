@@ -12,11 +12,8 @@ public class Film implements FabricClientGameTest {
     public void runTest(ClientGameTestContext context) {
         context.runOnClient(client -> client.options.renderDistance().set(8));
         try (TestSingleplayerContext game = context.worldBuilder().create()) {
-            game.getClientWorld().waitForChunksRender();
-            // the join starts a story by itself; if the test world skipped that, start one
-            game.getServer().runCommand("execute as @p at @s run village start");
-            context.waitTicks(40);
-            game.getClientWorld().waitForChunksRender();
+            // joining a new world starts the story and the intro by itself; give the village time to draw
+            context.waitTicks(200);
             game.getServer().runCommand("execute as @p run village cutscene");
             context.waitTicks(3);
             int frame = 0;
