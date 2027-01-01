@@ -6,6 +6,7 @@
   "description": "Part 1. Six villagers. One of them should not be here.",
   "license": "All-Rights-Reserved",
   "environment": "*",
-  "entrypoints": { "main": ["dev.dark.extravillager.ExtraVillagerMod"] },
+  "entrypoints": { "main": ["dev.dark.extravillager.ExtraVillagerMod"],
+    "client": ["dev.dark.extravillager.client.CutsceneClient"] },
   "depends": { "fabricloader": ">=0.18", "minecraft": "~1.21.11", "java": ">=21", "fabric-api": "*" }
 }

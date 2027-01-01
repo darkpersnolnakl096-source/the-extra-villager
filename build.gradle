@@ -20,3 +20,14 @@ processResources {
 tasks.withType(JavaCompile).configureEach { options.release = 21; options.encoding = 'UTF-8' }
 tasks.matching { it.name == 'runServer' }.configureEach { standardInput = System.in }
 test { useJUnitPlatform() }
+
+// a client that plays the intro and photographs it (CI only)
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'extravillager-shots'
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = true
+    }
+}

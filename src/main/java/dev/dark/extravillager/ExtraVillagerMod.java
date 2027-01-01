@@ -9,6 +9,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
 
 import java.util.Arrays;
@@ -23,10 +24,13 @@ public class ExtraVillagerMod implements ModInitializer {
     @Override
     public void onInitialize() {
         Director.register();
+        Cutscene.register();
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> server.execute(() -> {
-            if (Director.story(server) == null) {
+            // only a brand new world: building the village flattens what is there
+            if (Director.story(server) == null && server.overworld().getGameTime() < 1200) {
                 handler.player.setGameMode(GameType.SURVIVAL);
                 Director.start(server.overworld(), handler.player.blockPosition());
+                Director.intro(handler.player);
             }
         }));
         CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> dispatcher.register(
@@ -48,6 +52,13 @@ public class ExtraVillagerMod implements ModInitializer {
                                 .executes(c -> {
                                     Director.start(c.getSource().getLevel().getServer().overworld(),
                                             BlockPos.containing(c.getSource().getPosition()));
+                                    return 1;
+                                }))
+                        .then(Commands.literal("cutscene")
+                                .executes(c -> {
+                                    ServerPlayer p = c.getSource().getPlayer();
+                                    say(c.getSource(), p != null && Director.intro(p) ? "Intro"
+                                            : "Start a story first: /village start");
                                     return 1;
                                 }))
                         .then(Commands.literal("status")

@@ -8,7 +8,7 @@ timeout 900 ./gradlew runServer --no-daemon --no-configuration-cache < in > serv
 exec 3> in
 say() { echo "$1" >&3; sleep "${2:-2}"; }
 for i in $(seq 120); do grep -q 'Done (' server.log && break; sleep 5; done
-say 'forceload add -32 -32 32 32' 5
+say 'forceload add -48 -64 48 56' 5
 say 'village start' 3
 say 'village status'
 for n in 1 2 3; do say 'time set 13000' 3; say 'village status'; say 'time set 1000' 3; done

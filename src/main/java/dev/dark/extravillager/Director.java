@@ -76,12 +76,11 @@ public final class Director {
                 }
             }
         }
+        Village.build(level, square);
         List<UUID> bodies = new ArrayList<>();
         for (Resident r : Resident.values()) {
-            double a = r.ordinal() / 6.0 * Math.PI * 2;
-            int x = square.getX() + (int) Math.round(Math.cos(a) * 6);
-            int z = square.getZ() + (int) Math.round(Math.sin(a) * 6);
-            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            BlockPos step = square.offset(Village.doorstep(r.ordinal()));
+            int x = step.getX(), y = step.getY(), z = step.getZ();
             Villager v = EntityType.VILLAGER.create(level, EntitySpawnReason.COMMAND);
             v.snapTo(x + 0.5, y, z + 0.5, 0, 0);
             v.setVillagerData(v.getVillagerData().withProfession(level.registryAccess(), JOBS[r.ordinal()]));
@@ -105,7 +104,7 @@ public final class Director {
     public static void tick(MinecraftServer server) {
         ServerLevel level = server.overworld();
         Story s = level.getAttached(STORY);
-        if (s == null || s.solved() || level.getGameTime() % 10 != 0) {
+        if (s == null || s.solved() || Cutscene.playing() || level.getGameTime() % 10 != 0) {
             return;
         }
         boolean evening = level.getDayTime() % 24000 >= DUSK;
@@ -161,6 +160,16 @@ public final class Director {
         item.setGlowingTag(true);
         level.addFreshEntity(item);
         LOG.info("page {} left: {}", index + 1, page.text());
+    }
+
+    public static boolean intro(ServerPlayer player) {
+        Story s = story(player.level().getServer());
+        ServerLevel level = player.level().getServer().overworld();
+        if (s == null || player.level() != level) {
+            return false;
+        }
+        Cutscene.play(player, level.getAttached(SQUARE), s.bodies());
+        return true;
     }
 
     /** returns what to tell the accuser */
