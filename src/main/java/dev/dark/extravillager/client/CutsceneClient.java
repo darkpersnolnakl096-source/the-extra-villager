@@ -19,9 +19,16 @@ public class CutsceneClient implements ClientModInitializer {
     private static Frame latest, shown;
     private static Entity camera;
     private static boolean hudWasHidden;
+    private static float lens, lensBefore;
+
+    /** the lens of the running shot, or 0 when no cutscene plays */
+    public static float fov(float partialTick) {
+        return camera == null ? 0 : Mth.lerp(partialTick, lensBefore, lens);
+    }
 
     @Override
     public void onInitializeClient() {
+        ActorClient.register();
         ClientPlayNetworking.registerGlobalReceiver(Frame.TYPE, (frame, context) -> {
             if (frame.end()) {
                 stop(context.client());
@@ -60,6 +67,8 @@ public class CutsceneClient implements ClientModInitializer {
         camera.zo = camera.zOld = z;
         camera.yRotO = f.yaw() - Mth.wrapDegrees(f.yaw() - yaw);
         camera.xRotO = pitch;
+        lensBefore = fresh || f.cut() ? f.fov() : lens;
+        lens = f.fov();
         shown = f;
         client.options.hideGui = true;
         client.setCameraEntity(camera);
@@ -103,25 +112,37 @@ public class CutsceneClient implements ClientModInitializer {
         public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
         }
 
+        /** a colour wash, dark corners and a little film grain */
+        private void grade(GuiGraphics g, int grade) {
+            g.fill(0, 0, width, height, grade == 1 ? 0x24A06820 : grade == 2 ? 0x26701408 : 0x20081840);
+            int step = Math.max(2, width / 110);
+            for (int i = 0; i < 14; i++) {
+                int a = (14 - i) * (14 - i) * 150 / 196 << 24;
+                g.fill(i * step, 0, (i + 1) * step, height, a);
+                g.fill(width - (i + 1) * step, 0, width - i * step, height, a);
+            }
+            int bar = Math.max(height / 10, (height - (int) (width / 2.35F)) / 2);
+            g.fillGradient(0, bar, width, bar + height / 6, 0x90000000, 0);
+            g.fillGradient(0, height - bar - height / 6, width, height - bar, 0, 0x90000000);
+            java.util.Random grain = new java.util.Random(System.nanoTime() / 50_000_000L);
+            for (int i = 0; i < width * height / 900; i++) {
+                int x = grain.nextInt(width), y = grain.nextInt(height);
+                g.fill(x, y, x + 1, y + 1, grain.nextBoolean() ? 0x18FFFFFF : 0x28000000);
+            }
+        }
+
         @Override
         public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
             Frame f = shown;
             if (f == null) {
                 return;
             }
-            if (f.memory()) {
-                // an old photograph: warm and dim at the edges
-                g.fill(0, 0, width, height, 0x30804818);
-                for (int i = 0; i < 10; i++) {
-                    int c = (10 - i) * 10 << 24;
-                    g.fill(i * 4, 0, i * 4 + 4, height, c);
-                    g.fill(width - i * 4 - 4, 0, width - i * 4, height, c);
-                }
-            }
+            grade(g, f.grade());
             if (f.fade() > 0.01F) {
                 g.fill(0, 0, width, height, (int) (f.fade() * 255) << 24);
             }
-            int bar = height / 9;
+            // cinema width
+            int bar = Math.max(height / 10, (height - (int) (width / 2.35F)) / 2);
             g.fill(0, 0, width, bar, 0xFF000000);
             g.fill(0, height - bar, width, height, 0xFF000000);
             if (!f.subtitle().isEmpty()) {

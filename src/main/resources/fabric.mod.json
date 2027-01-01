@@ -8,5 +8,6 @@
   "environment": "*",
   "entrypoints": { "main": ["dev.dark.extravillager.ExtraVillagerMod"],
     "client": ["dev.dark.extravillager.client.CutsceneClient"] },
+  "mixins": [ { "config": "extravillager.client.mixins.json", "environment": "client" } ],
   "depends": { "fabricloader": ">=0.18", "minecraft": "~1.21.11", "java": ">=21", "fabric-api": "*" }
 }

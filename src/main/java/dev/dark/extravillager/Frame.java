@@ -4,9 +4,9 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-/** One twentieth of a second of a cutscene, server to client. */
-public record Frame(double x, double y, double z, float yaw, float pitch, String subtitle, String title,
-                    float fade, boolean memory, boolean cut, boolean end) implements CustomPacketPayload {
+/** One twentieth of a second of a cutscene, server to client. grade: 0 night, 1 memory, 2 raid. */
+public record Frame(double x, double y, double z, float yaw, float pitch, float fov, String subtitle, String title,
+                    float fade, int grade, boolean cut, boolean end) implements CustomPacketPayload {
     public static final Type<Frame> TYPE = new Type<>(ExtraVillagerMod.id("frame"));
     public static final StreamCodec<FriendlyByteBuf, Frame> CODEC = StreamCodec.of((b, f) -> {
         b.writeDouble(f.x);
@@ -14,14 +14,15 @@ public record Frame(double x, double y, double z, float yaw, float pitch, String
         b.writeDouble(f.z);
         b.writeFloat(f.yaw);
         b.writeFloat(f.pitch);
+        b.writeFloat(f.fov);
         b.writeUtf(f.subtitle);
         b.writeUtf(f.title);
         b.writeFloat(f.fade);
-        b.writeBoolean(f.memory);
+        b.writeByte(f.grade);
         b.writeBoolean(f.cut);
         b.writeBoolean(f.end);
-    }, b -> new Frame(b.readDouble(), b.readDouble(), b.readDouble(), b.readFloat(), b.readFloat(), b.readUtf(),
-            b.readUtf(), b.readFloat(), b.readBoolean(), b.readBoolean(), b.readBoolean()));
+    }, b -> new Frame(b.readDouble(), b.readDouble(), b.readDouble(), b.readFloat(), b.readFloat(), b.readFloat(),
+            b.readUtf(), b.readUtf(), b.readFloat(), b.readByte(), b.readBoolean(), b.readBoolean()));
 
     @Override
     public Type<Frame> type() {

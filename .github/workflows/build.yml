@@ -32,7 +32,7 @@ jobs:
           mkdir -p /tmp/out /tmp/f
           find . -path '*screenshots*' -name '*cut_*.png' -exec cp {} /tmp/f/ \;
           n=$(ls /tmp/f | wc -l); echo "frames $n"
-          if [ "$n" -gt 0 ]; then ffmpeg -loglevel error -framerate $(python3 -c "print($n/57)") -pattern_type glob -i '/tmp/f/*.png' -vf format=yuv420p -r 20 -crf 23 /tmp/out/intro.mp4; fi
+          if [ "$n" -gt 0 ]; then ffmpeg -loglevel error -framerate $(python3 -c "print($n/61)") -pattern_type glob -i '/tmp/f/*.png' -vf format=yuv420p -r 20 -crf 23 /tmp/out/intro.mp4; fi
           [ -f client.log ] && gzip -c client.log > /tmp/out/client.log.gz || true
       - name: Keep the jar and logs
         if: always()

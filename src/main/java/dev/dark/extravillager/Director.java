@@ -8,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,10 +16,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.npc.villager.Villager;
-import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.WrittenBookContent;
@@ -32,6 +28,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 /** Runs the story: counts the nights, leaves pages, takes lives, and judges the accusation. */
@@ -43,11 +40,6 @@ public final class Director {
             builder -> builder.persistent(BlockPos.CODEC));
     /** evening, from when a bed can be used */
     private static final long DUSK = 12542;
-
-    @SuppressWarnings("unchecked")
-    private static final ResourceKey<VillagerProfession>[] JOBS = new ResourceKey[]{
-            VillagerProfession.FARMER, VillagerProfession.LIBRARIAN, VillagerProfession.CLERIC,
-            VillagerProfession.MASON, VillagerProfession.BUTCHER, VillagerProfession.FLETCHER};
 
     private Director() {
     }
@@ -81,10 +73,9 @@ public final class Director {
         for (Resident r : Resident.values()) {
             BlockPos step = square.offset(Village.doorstep(r.ordinal()));
             int x = step.getX(), y = step.getY(), z = step.getZ();
-            Villager v = EntityType.VILLAGER.create(level, EntitySpawnReason.COMMAND);
+            ActorEntity v = Actors.TYPES.get("resident_" + r.displayName.toLowerCase(Locale.ROOT))
+                    .create(level, EntitySpawnReason.COMMAND);
             v.snapTo(x + 0.5, y, z + 0.5, 0, 0);
-            v.setVillagerData(v.getVillagerData().withProfession(level.registryAccess(), JOBS[r.ordinal()]));
-            v.setVillagerXp(1); // or they lose the job for want of a job block
             v.setCustomName(Component.literal(r.displayName));
             v.setCustomNameVisible(true);
             v.setPersistenceRequired();
