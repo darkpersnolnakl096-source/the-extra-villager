@@ -14,6 +14,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptio
 public class Film implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
+        // the window itself must be full size, or the black bars and subtitles are drawn for a small one
+        context.getInput().resizeWindow(1920, 1080);
         context.runOnClient(client -> client.options.renderDistance().set(8));
         try (TestSingleplayerContext game = context.worldBuilder().create()) {
             // joining a new world starts the story and the intro by itself; let that one finish
