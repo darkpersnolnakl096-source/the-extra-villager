@@ -65,11 +65,11 @@ public final class Cutscene {
             // he runs
             new Shot(730, 790, v(1.0, 0.8, 4.0), v(-1.9, 1.2, 0.2), v(5.4, 1.2, 6.4), v(0.4, 1.3, 1.2), 60, 52, RAID, 1.6F),
             // the bell: his face and both arms
-            new Shot(790, 842, v(0.55, 0.75, -1.75), v(0.4, 0.85, -1.4), v(0, 1.75, 0.8), v(0, 1.8, 0.8), 58, 50, RAID, 0.7F),
+            new Shot(790, 842, v(0.5, 0.95, -1.2), v(0.35, 1.05, -0.95), v(0, 1.7, 0.85), v(0, 1.75, 0.85), 44, 38, RAID, 0.7F),
             // and the whole haul, from the ground
-            new Shot(842, 880, v(-0.75, 0.25, -1.9), v(-0.55, 0.3, -1.6), v(0, 1.85, 0.5), v(0, 1.95, 0.5), 66, 58, RAID, 0.9F),
+            new Shot(842, 880, v(-0.7, 0.35, -1.5), v(-0.5, 0.4, -1.25), v(0, 1.75, 0.6), v(0, 1.85, 0.6), 54, 48, RAID, 0.9F),
             // knocking
-            new Shot(880, 960, v(-7.4, 1.75, 5.5), v(-8.2, 1.65, 5.15), v(-10.8, 1.2, 3.85), v(-10.8, 1.2, 3.9), 46, 40, RAID, 0.9F),
+            new Shot(880, 960, v(-7.7, 1.8, 2.9), v(-8.4, 1.7, 3.15), v(-10.8, 1.2, 3.95), v(-10.8, 1.2, 4.0), 48, 42, RAID, 0.9F),
             // nobody
             new Shot(960, 1030, v(-5.5, 1.6, 7.5), v(-1.5, 3.2, 11), v(-10, 1.2, 3), v(-10, 1.2, 1), 50, 56, RAID, 0.3F),
             // today
@@ -373,10 +373,10 @@ public final class Cutscene {
         }
         if (t == 880) {
             leave(level, "arthur");
-            lamp(level, "door", v(-9, 2.4, 4.5), 11);
-            enter(level, "clara", "clara", v(-10.05, 0, 4), 90, "knock");
-            enter(level, "lily", "lily", v(-9.2, 0, 2.7), 60, "cower");
-            enter(level, "noah", "noah", v(-9.6, 0, 2.0), 40, "cower");
+            lamp(level, "door", v(-10, 1.5, 3.2), 12);
+            enter(level, "clara", "clara", v(-10.05, 0, 4.3), 90, "knock");
+            enter(level, "lily", "lily", v(-9.5, 0, 5.3), 120, "cower");
+            enter(level, "noah", "noah", v(-9.0, 0, 5.9), 140, "cower");
         }
         // three knocks in every round of the knocking, on the beats of the arm
         if (t >= 880 && t < 960) {
@@ -389,7 +389,7 @@ public final class Cutscene {
             cue("heartbeat", 0.9F, 1.0F);
         }
         if (t == 960) {
-            turn(level, "clara", v(-10.05, 0, 4), -90, "cower");
+            turn(level, "clara", v(-10.05, 0, 4.3), -90, "cower");
         }
         if (t == 925 || t == 1000) {
             lightning(level, v(-30, 0, 14));

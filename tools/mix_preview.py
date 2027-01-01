@@ -17,7 +17,7 @@ for i, (tick, name, volume, pitch) in enumerate(cues):
     args += ['-i', f'{SOUNDS}/{name}.ogg']
     filters.append(f'[{i + 1}]asetrate={int(44100 * pitch)},aresample=44100,volume={volume},adelay={tick * 50}:all=1[a{i}]')
 filters.append(''.join(f'[a{i}]' for i in range(len(cues)))
-               + f'amix=inputs={len(cues)}:normalize=0,alimiter=limit=0.95,apad[mix]')
+               + f'amix=inputs={len(cues)}:normalize=0,alimiter=limit=0.9,apad[mix]')
 args += ['-filter_complex', ';'.join(filters), '-map', '0:v', '-map', '[mix]', '-c:v', 'copy', '-c:a', 'aac', '-shortest', out]
 subprocess.run(args, check=True)
 print(len(cues), 'sounds mixed')
