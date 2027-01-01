@@ -515,7 +515,7 @@ def export(m):
         for c in b['boxes']:
             (x, y, z), (dx, dy, dz) = c['at'], c['size']
             boxes.append([c['uv'][0], c['uv'][1], o[0] - (x + dx), o[1] - (y + dy), z - o[2], dx, dy, dz, c['inflate']])
-        parts.append(dict(name=b['name'], parent=b['parent'], pivot=pivot, boxes=boxes))
+        parts.append(dict(name=b['name'], parent=b['parent'], pivot=pivot, rot=[0, 0, 0], boxes=boxes))
 
     anims = []
     for an, (length, loop, frames) in sampled.items():
