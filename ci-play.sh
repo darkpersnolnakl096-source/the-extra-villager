@@ -13,7 +13,10 @@ say 'village start' 3
 say 'village status'
 for n in 1 2 3; do say 'time set 13000' 3; say 'village status'; say 'time set 1000' 3; done
 killer=$(grep -o 'killer=[A-Za-z]*' server.log | head -1 | cut -d= -f2)
-for n in Tom Martha George Rose Henry Agnes; do [ "$n" != "$killer" ] && say "village accuse $n" 2 && break; done
+for n in Tom Martha George Rose Henry Agnes; do
+  # accuse someone innocent who is still alive
+  if [ "$n" != "$killer" ] && ! grep -q "$n died" server.log; then say "village accuse $n" 2; break; fi
+done
 say 'save-all flush' 5
 say 'stop' 1
 exec 3>&-
