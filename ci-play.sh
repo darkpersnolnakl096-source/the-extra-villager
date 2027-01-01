@@ -2,7 +2,7 @@
 # Plays the story on a real server from its console and checks what the log says.
 set -e
 mkdir -p run && echo eula=true > run/eula.txt
-printf 'online-mode=false\nlevel-type=minecraft\\:flat\n' > run/server.properties
+printf 'online-mode=false\nlevel-type=minecraft\\:flat\npause-when-empty-seconds=-1\n' > run/server.properties
 mkfifo in
 timeout 900 ./gradlew runServer --no-daemon --no-configuration-cache < in > server.log 2>&1 &
 exec 3> in
