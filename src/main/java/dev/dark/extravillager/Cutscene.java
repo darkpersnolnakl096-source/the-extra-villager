@@ -55,7 +55,7 @@ public final class Cutscene {
             new Shot(370, 470, v(9, 11, -33), v(6, 10, -35), v(0, 8, -43), v(0, 8, -43), true),
             new Shot(470, 560, v(-3.5, 9.6, -37), v(-2, 9.2, -38), v(0, 8, -43), v(1, 8, -43), true),
             // the raid
-            new Shot(560, 640, v(0, 9, -22), v(0, 7, -16), v(0, 6, -42), v(0, 1, -2), true),
+            new Shot(560, 640, v(3.5, 2.4, 3), v(2.5, 2.0, 1), v(0, 1.5, -20), v(0, 1.2, -9), true),
             new Shot(640, 740, v(4, 2.6, 5), v(2.4, 2.4, 3), v(0, 2, 0), v(0, 2, 0), true),
             new Shot(740, 830, v(-6, 2.2, 10), v(-6, 2.2, -2), v(-10, 1, 4), v(-10, 1, -8), true),
             new Shot(830, 910, v(-5, 1.6, 4), v(-8, 1.6, 4), v(-11, 1.2, 4), v(-11, 1.2, 4), true),
@@ -106,7 +106,11 @@ public final class Cutscene {
         t = 0;
         residents = six;
         player.setInvulnerable(true);
-        command(level, "kill @e[tag=" + TAG + "]");
+        for (Entity e : com.google.common.collect.Lists.newArrayList(level.getAllEntities())) {
+            if (e.getTags().contains(TAG)) {
+                e.discard();
+            }
+        }
         command(level, "time set " + (day(level) + 18000));
         command(level, "weather thunder");
         for (int z = 20; z <= 44; z++) {
@@ -235,21 +239,25 @@ public final class Cutscene {
         }
         // the raid
         if (t == 560) {
-            command(level, "time set " + (day(level) + 18000));
+            command(level, "time set " + (day(level) + 12300));
             command(level, "weather thunder");
             for (int i = 0; i < 7; i++) {
                 raiders.add(spawn(level, i % 3 == 0 ? EntityType.VINDICATOR : EntityType.PILLAGER,
-                        v(-26 + i, 0, -14 - (i % 3) * 2), false));
+                        v(-3 + i, 0, -22 - (i % 3) * 2), false));
             }
             sound(level, v(0, 7, -30), SoundEvents.RAID_HORN.value(), 16, 1);
         }
         if (t >= 560 && t < 930) {
             for (int i = 0; i < raiders.size(); i++) {
-                walk(level, raiders.get(i), v(-26 + i * 1.5, 0, -18 - (i % 3) * 2),
-                        v(-8 + i * 1.6, 0, -6 + (i % 2) * 2), 560 + i * 4, 900);
+                walk(level, raiders.get(i), v(-3 + i, 0, -21 - (i % 3) * 2),
+                        v(-5 + i * 1.7, 0, -6 - (i % 2) * 2), 560 + i * 4, 780);
+                // a ringing bell lights raiders up through walls, which spoils the picture
+                if (level.getEntity(raiders.get(i)) instanceof Mob m) {
+                    m.removeAllEffects();
+                }
             }
         }
-        walk(level, arthur, v(0, 5, -32), v(0, 0, -1.4), 560, 660);
+        walk(level, arthur, v(0, 0, -14), v(0, 0, -1.4), 570, 660);
         if (t >= 660 && t < 930) {
             place(level, arthur, v(0, 0, -1.4), 0);
             if (t >= 665 && t < 760 && (t - 665) % 18 == 0) {
@@ -345,7 +353,11 @@ public final class Cutscene {
     public static void finish(ServerLevel level) {
         ServerPlayer player = viewer;
         viewer = null;
-        command(level, "kill @e[tag=" + TAG + ",type=!minecraft:villager]");
+        for (Entity e : List.copyOf(com.google.common.collect.Lists.newArrayList(level.getAllEntities()))) {
+            if (e.getTags().contains(TAG)) {
+                e.discard();
+            }
+        }
         for (UUID id : new UUID[]{arthur, clara, lily, noah}) {
             Entity e = id == null ? null : level.getEntity(id);
             if (e != null) {
