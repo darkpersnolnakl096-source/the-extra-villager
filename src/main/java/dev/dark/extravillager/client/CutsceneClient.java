@@ -1,5 +1,6 @@
 package dev.dark.extravillager.client;
 
+import dev.dark.extravillager.ExtraVillagerMod;
 import dev.dark.extravillager.Frame;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -8,17 +9,26 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ParticleStatus;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /** Flies the camera where the server says, with black bars and subtitles. */
 public class CutsceneClient implements ClientModInitializer {
     private static Frame latest, shown;
     private static Entity camera;
     private static boolean hudWasHidden;
+    private static ParticleStatus particles;
+    private static final List<SoundInstance> playing = new ArrayList<>();
     private static float lens, lensBefore;
 
     /** the lens of the running shot, or 0 when no cutscene plays */
@@ -34,10 +44,26 @@ public class CutsceneClient implements ClientModInitializer {
                 stop(context.client());
             } else {
                 latest = frame;
+                sounds(context.client(), frame.cues());
             }
         });
         ClientTickEvents.END_CLIENT_TICK.register(CutsceneClient::tick);
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> stop(client)));
+    }
+
+    private static void sounds(Minecraft client, String cues) {
+        for (String cue : cues.split(";")) {
+            String[] part = cue.split(" ");
+            if (part.length == 3) {
+                if (part[0].equals("score")) {
+                    client.getMusicManager().stopPlaying();
+                }
+                SoundInstance sound = SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(
+                        ExtraVillagerMod.id(part[0])), Float.parseFloat(part[2]), Float.parseFloat(part[1]));
+                playing.add(sound);
+                client.getSoundManager().play(sound);
+            }
+        }
     }
 
     private static void tick(Minecraft client) {
@@ -49,6 +75,9 @@ public class CutsceneClient implements ClientModInitializer {
         if (fresh) {
             camera = EntityType.MARKER.create(client.level, EntitySpawnReason.COMMAND);
             hudWasHidden = client.options.hideGui;
+            // no rain splashes bursting against the lens
+            particles = client.options.particles().get();
+            client.options.particles().set(ParticleStatus.MINIMAL);
         }
         double x = camera.getX(), y = camera.getY(), z = camera.getZ();
         float yaw = camera.getYRot(), pitch = camera.getXRot();
@@ -84,6 +113,9 @@ public class CutsceneClient implements ClientModInitializer {
             return;
         }
         camera = null;
+        playing.forEach(client.getSoundManager()::stop);
+        playing.clear();
+        client.options.particles().set(particles);
         client.options.hideGui = hudWasHidden;
         if (client.player != null) {
             client.setCameraEntity(client.player);

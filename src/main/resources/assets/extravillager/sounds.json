@@ -1,0 +1,74 @@
+{
+ "score": {
+  "sounds": [
+   {
+    "name": "extravillager:score",
+    "stream": true
+   }
+  ]
+ },
+ "rain": {
+  "sounds": [
+   {
+    "name": "extravillager:rain",
+    "stream": true
+   }
+  ]
+ },
+ "step": {
+  "sounds": [
+   {
+    "name": "extravillager:step",
+    "stream": false
+   }
+  ]
+ },
+ "bell": {
+  "sounds": [
+   {
+    "name": "extravillager:bell",
+    "stream": false
+   }
+  ]
+ },
+ "knock": {
+  "sounds": [
+   {
+    "name": "extravillager:knock",
+    "stream": false
+   }
+  ]
+ },
+ "hammer": {
+  "sounds": [
+   {
+    "name": "extravillager:hammer",
+    "stream": false
+   }
+  ]
+ },
+ "thunder": {
+  "sounds": [
+   {
+    "name": "extravillager:thunder",
+    "stream": false
+   }
+  ]
+ },
+ "horn": {
+  "sounds": [
+   {
+    "name": "extravillager:horn",
+    "stream": false
+   }
+  ]
+ },
+ "heartbeat": {
+  "sounds": [
+   {
+    "name": "extravillager:heartbeat",
+    "stream": false
+   }
+  ]
+ }
+}

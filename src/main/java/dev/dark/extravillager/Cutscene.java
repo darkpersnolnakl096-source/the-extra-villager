@@ -9,9 +9,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -67,10 +64,12 @@ public final class Cutscene {
             new Shot(640, 730, v(1.9, 0.6, -5), v(1.6, 0.9, -7), v(-0.3, 1.4, -17), v(0, 1.4, -12), 52, 40, RAID, 0.8F),
             // he runs
             new Shot(730, 790, v(1.0, 0.8, 4.0), v(-1.9, 1.2, 0.2), v(5.4, 1.2, 6.4), v(0.4, 1.3, 1.2), 60, 52, RAID, 1.6F),
-            // the bell
-            new Shot(790, 880, v(0.55, 0.45, -2.7), v(0.35, 0.65, -1.9), v(0, 1.85, 0.5), v(0, 1.9, 0.6), 58, 46, RAID, 0.7F),
+            // the bell: his face and both arms
+            new Shot(790, 842, v(0.55, 0.75, -1.75), v(0.4, 0.85, -1.4), v(0, 1.75, 0.8), v(0, 1.8, 0.8), 58, 50, RAID, 0.7F),
+            // and the whole haul, from the ground
+            new Shot(842, 880, v(-0.75, 0.25, -1.9), v(-0.55, 0.3, -1.6), v(0, 1.85, 0.5), v(0, 1.95, 0.5), 66, 58, RAID, 0.9F),
             // knocking
-            new Shot(880, 960, v(-8.1, 1.8, 6.8), v(-8.8, 1.7, 6.0), v(-10.6, 1.35, 4), v(-10.6, 1.35, 4), 48, 40, RAID, 0.9F),
+            new Shot(880, 960, v(-7.4, 1.75, 5.5), v(-8.2, 1.65, 5.15), v(-10.8, 1.2, 3.85), v(-10.8, 1.2, 3.9), 46, 40, RAID, 0.9F),
             // nobody
             new Shot(960, 1030, v(-5.5, 1.6, 7.5), v(-1.5, 3.2, 11), v(-10, 1.2, 3), v(-10, 1.2, 1), 50, 56, RAID, 0.3F),
             // today
@@ -98,6 +97,7 @@ public final class Cutscene {
     /** the unseen lamps lit for the camera, by what they light */
     private static final Map<String, BlockPos> lamps = new HashMap<>();
     private static List<UUID> residents;
+    private static final StringBuilder cues = new StringBuilder();
 
     private Cutscene() {
     }
@@ -233,8 +233,10 @@ public final class Cutscene {
         lamps.clear();
     }
 
-    private static void sound(ServerLevel level, Vec3 at, SoundEvent s, float volume, float pitch) {
-        level.playSound(null, o.getX() + at.x, o.getY() + at.y, o.getZ() + at.z, s, SoundSource.MASTER, volume, pitch);
+    /** one of the sounds made by tools/make_sounds.py, started on this tick */
+    private static void cue(String name, float volume, float pitch) {
+        cues.append(name).append(' ').append(volume).append(' ').append(pitch).append(';');
+        Director.LOG.info("CUE {} {} {} {}", t, name, volume, pitch);
     }
 
     private static void lightning(ServerLevel level, Vec3 at) {
@@ -271,18 +273,20 @@ public final class Cutscene {
         if (t == 295) {
             turn(level, "agent", v(0, 0, 14), 180, "raise_lantern");
         }
+        if (t == 0) {
+            cue("score", 1.0F, 1.0F);
+            cue("rain", 1.0F, 1.0F);
+        }
         // a footfall with every step
-        if (t < 270 && t % 14 == 0) {
-            ActorEntity a = actor(level, "agent");
-            if (a != null) {
-                sound(level, v(0, 0, a.getZ() - o.getZ()), SoundEvents.GRAVEL_STEP, 1.4F, 0.8F);
-            }
+        if (t >= 20 && t < 270 && t % 14 == 1) {
+            cue("step", t < 95 ? 1.0F : 0.7F, t % 28 == 1 ? 1.0F : 0.9F);
         }
         if (t == 140 || t == 355) {
             lightning(level, v(-24, 0, t == 140 ? 30 : -20));
+            cue("thunder", 0.8F, t == 140 ? 1.0F : 0.85F);
         }
-        if (t == 378 || t == 420 || t == 462) {
-            sound(level, v(0, 2, 0), SoundEvents.BELL_BLOCK, 5, 0.5F);
+        if (t == 390) {
+            cue("bell", 0.5F, 0.6F);
         }
         if (t == 370) {
             // the lanterns of the square, and a glow at each closed door
@@ -312,8 +316,9 @@ public final class Cutscene {
                 turn(level, i == 0 ? "lily" : "noah", at, facing(at, next), "run");
             }
         }
-        if (t < 570 && t >= 490 && (t - 490) % 22 == 15) {
-            sound(level, v(0, 8, -44), SoundEvents.WOOD_PLACE, 2, 0.9F);
+        // the blow lands at the end of each swing
+        if (t > 480 && t < 570 && (t - 480) % 22 == 0) {
+            cue("hammer", 0.7F, 1.0F);
         }
         if (t == 570) {
             turn(level, "arthur", v(0, 7, -43.5), 12, "idle");
@@ -329,7 +334,8 @@ public final class Cutscene {
                 enter(level, "raider" + i, i % 2 == 0 ? "raider_torch" : "raider_axe",
                         v(-2 + (i % 3) * 2, 0, -17 - i / 3 * 3), 0, "raider_walk");
             }
-            sound(level, v(0, 4, -24), SoundEvents.RAID_HORN.value(), 16, 0.8F);
+            cue("horn", 0.9F, 1.0F);
+            cue("rain", 1.0F, 0.95F);
             lamp(level, "bell", v(1.5, 2.5, 2), 11);
             lamp(level, "face", v(-1.5, 1.5, -1.5), 10);
         }
@@ -348,6 +354,10 @@ public final class Cutscene {
         }
         if (t == 670) {
             lightning(level, v(14, 0, -30));
+            cue("thunder", 0.9F, 1.0F);
+        }
+        if (t > 735 && t < 789 && t % 7 == 0) {
+            cue("step", 0.9F, 1.2F);
         }
         if (t == 730) {
             enter(level, "arthur", "arthur", v(6, 0, 7), 0, "run");
@@ -359,26 +369,31 @@ public final class Cutscene {
         // one peal for each haul on the rope
         if (t >= 803 && t < 880 && (t - 803) % 26 == 0) {
             ((BellBlock) Blocks.BELL).attemptToRing(level, o.offset(Village.BELL), Direction.NORTH);
+            cue("bell", 0.9F, 1.0F);
         }
         if (t == 880) {
             leave(level, "arthur");
             lamp(level, "door", v(-9, 2.4, 4.5), 11);
             enter(level, "clara", "clara", v(-10.05, 0, 4), 90, "knock");
-            enter(level, "lily", "lily", v(-9.5, 0, 5.1), 150, "cower");
-            enter(level, "noah", "noah", v(-9.4, 0, 2.9), 40, "cower");
+            enter(level, "lily", "lily", v(-9.2, 0, 2.7), 60, "cower");
+            enter(level, "noah", "noah", v(-9.6, 0, 2.0), 40, "cower");
         }
-        // three knocks in every round of the knocking
+        // three knocks in every round of the knocking, on the beats of the arm
         if (t >= 880 && t < 960) {
             int beat = (t - 880) % 36;
-            if (beat == 2 || beat == 6 || beat == 10) {
-                sound(level, v(-11, 1, 4), SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, 1.6F, 0.9F);
+            if (beat == 2 || beat == 9 || beat == 16) {
+                cue("knock", 1.0F, beat == 9 ? 0.95F : 1.0F);
             }
+        }
+        if (t >= 962 && t < 1030 && (t - 962) % 24 == 0) {
+            cue("heartbeat", 0.9F, 1.0F);
         }
         if (t == 960) {
             turn(level, "clara", v(-10.05, 0, 4), -90, "cower");
         }
-        if (t == 905 || t == 990) {
+        if (t == 925 || t == 1000) {
             lightning(level, v(-30, 0, 14));
+            cue("thunder", 0.6F, 0.9F);
         }
     }
 
@@ -400,8 +415,8 @@ public final class Cutscene {
             lamp(level, "left", v(-3, 2.5, 6.8), 11);
             lamp(level, "right", v(3, 2.5, 6.8), 11);
         }
-        if (t == 1142) {
-            sound(level, v(0, 2, 0), SoundEvents.BELL_BLOCK, 6, 0.5F);
+        if (t == 1188) {
+            cue("bell", 0.8F, 0.55F);
         }
     }
 
@@ -414,6 +429,7 @@ public final class Cutscene {
             finish(level);
             return;
         }
+        cues.setLength(0);
         arrival(level);
         memory(level);
         raid(level);
@@ -453,7 +469,7 @@ public final class Cutscene {
         }
         String title = t >= LENGTH - 30 ? "DAY 1" : "";
         ServerPlayNetworking.send(viewer, new Frame(o.getX() + 0.5 + eye.x, o.getY() + eye.y, o.getZ() + 0.5 + eye.z,
-                yaw, pitch, fov, text, title, Math.min(1, Math.max(0, fade)), shot.grade, t == shot.from, false));
+                yaw, pitch, fov, text, title, Math.min(1, Math.max(0, fade)), shot.grade, t == shot.from, false, cues.toString()));
         if (++t >= LENGTH) {
             finish(level);
         }
@@ -490,7 +506,7 @@ public final class Cutscene {
         if (player != null && !player.hasDisconnected()) {
             player.setInvulnerable(false);
             player.teleportTo(o.getX() + 0.5, o.getY(), o.getZ() + 4.5);
-            ServerPlayNetworking.send(player, new Frame(0, 0, 0, 0, 0, 0, "", "", 0, 0, false, true));
+            ServerPlayNetworking.send(player, new Frame(0, 0, 0, 0, 0, 0, "", "", 0, 0, false, true, ""));
         }
     }
 }
