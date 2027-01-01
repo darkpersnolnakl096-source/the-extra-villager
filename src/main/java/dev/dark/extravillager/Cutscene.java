@@ -46,8 +46,8 @@ public final class Cutscene {
 
     private static final List<Shot> SHOTS = List.of(
             // the agent rides in through the rain
-            new Shot(0, 90, v(4, 2.2, 31), v(3.5, 2.6, 25), v(0, 1.2, 42), v(0, 1.2, 30), false),
-            new Shot(90, 170, v(-1.6, 2.4, 19), v(-1.6, 3.2, 17), v(0, 1.5, 23), v(0, 1.5, 12), false),
+            new Shot(0, 90, v(2.4, 2.2, 35), v(2.2, 2.2, 22), v(0, 1.2, 40), v(0, 1.2, 25), false),
+            new Shot(90, 170, v(-1.8, 2.3, 24), v(-1.4, 2.6, 16), v(0, 1.4, 18), v(0, 1.4, 5), false),
             // the village, every door shut
             new Shot(170, 300, v(27, 15, 22), v(6, 17, -26), v(0, 1, 2), v(0, 1, 2), false),
             new Shot(300, 370, v(-7, 1.6, 1), v(-7.5, 1.6, 4), v(-11, 1, 4), v(-11, 1, 4), false),
@@ -55,7 +55,7 @@ public final class Cutscene {
             new Shot(370, 470, v(9, 11, -33), v(6, 10, -35), v(0, 8, -43), v(0, 8, -43), true),
             new Shot(470, 560, v(-3.5, 9.6, -37), v(-2, 9.2, -38), v(0, 8, -43), v(1, 8, -43), true),
             // the raid
-            new Shot(560, 640, v(3.5, 2.4, 3), v(2.5, 2.0, 1), v(0, 1.5, -20), v(0, 1.2, -9), true),
+            new Shot(560, 640, v(3.5, 2.4, -1), v(2.4, 2.0, -4), v(0, 1.5, -20), v(0, 1.3, -10), true),
             new Shot(640, 740, v(4, 2.6, 5), v(2.4, 2.4, 3), v(0, 2, 0), v(0, 2, 0), true),
             new Shot(740, 830, v(-6, 2.2, 10), v(-6, 2.2, -2), v(-10, 1, 4), v(-10, 1, -8), true),
             new Shot(830, 910, v(-5, 1.6, 4), v(-8, 1.6, 4), v(-11, 1.2, 4), v(-11, 1.2, 4), true),
@@ -111,7 +111,7 @@ public final class Cutscene {
                 e.discard();
             }
         }
-        command(level, "time set " + (day(level) + 18000));
+        command(level, "time set " + (day(level) + 12600));
         command(level, "weather thunder");
         for (int z = 20; z <= 44; z++) {
             level.setBlock(o.offset(0, 0, z), Blocks.RAIL.defaultBlockState(), 2);
@@ -197,6 +197,14 @@ public final class Cutscene {
 
     private static void act(ServerLevel level) {
         // the ride in, and the walk from the end of the line
+        // the agent's entity can take a tick or two to exist
+        if (agent == null) {
+            for (Entity e : level.getAllEntities()) {
+                if (e.getTags().contains("ev_agent") && e.isAlive()) {
+                    agent = e.getUUID();
+                }
+            }
+        }
         if (t < 120) {
             Vec3 at = v(0, 0.1, 44 - 24 * Math.min(1, t / 110.0));
             place(level, cart, at, 180);
@@ -257,9 +265,9 @@ public final class Cutscene {
                 }
             }
         }
-        walk(level, arthur, v(0, 0, -14), v(0, 0, -1.4), 570, 660);
+        walk(level, arthur, v(1.6, 0, -14), v(1.6, 0, 0.6), 570, 660);
         if (t >= 660 && t < 930) {
-            place(level, arthur, v(0, 0, -1.4), 0);
+            place(level, arthur, v(1.6, 0, 0.6), facing(v(1.6, 0, 0.6), v(0, 0, 0)));
             if (t >= 665 && t < 760 && (t - 665) % 18 == 0) {
                 ((BellBlock) Blocks.BELL).attemptToRing(level, o.offset(Village.BELL), Direction.NORTH);
             }
