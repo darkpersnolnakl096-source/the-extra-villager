@@ -50,30 +50,32 @@ public final class Cutscene {
 
     private static final List<Shot> SHOTS = List.of(
             // boots on a wet road
-            new Shot(0, 160, v(1.5, 0.35, 27), v(1.2, 0.45, 26), v(0, 0.55, 31.5), v(0, 0.5, 29), 42, 38, NIGHT, 0.4F),
+            new Shot(0, 95, v(1.25, 0.3, 29.2), v(1.15, 0.33, 28.9), v(0, 0.5, 31.2), v(0, 0.45, 30.6), 46, 40, NIGHT, 0.3F),
+            // the whole man, from low down
+            new Shot(95, 160, v(-1.3, 0.9, 24.6), v(-1.1, 1.0, 24.9), v(0, 1.35, 29.6), v(0, 1.4, 28.4), 48, 44, NIGHT, 0.35F),
             // over his shoulder, into the village
             new Shot(160, 270, v(0.9, 2.15, 27.6), v(0.8, 2.25, 22.4), v(0, 1.5, 16), v(0, 1.7, 8), 55, 50, NIGHT, 0.5F),
             // his face, as he lifts the light
             new Shot(270, 370, v(-1.0, 1.7, 11.2), v(-0.55, 1.75, 11.9), v(0, 1.7, 14), v(0, 1.75, 14), 34, 28, NIGHT, 0.25F),
             // the village, every door shut
-            new Shot(370, 480, v(17, 11, 24), v(8, 15, 2), v(-2, 1, 4), v(0, 1, -8), 66, 60, NIGHT, 0.1F),
+            new Shot(370, 480, v(6, 17, 30), v(1.5, 13, 15), v(0, 1, 2), v(0, 1.5, -4), 66, 58, NIGHT, 0.1F),
             // memory: the house on the hill
-            new Shot(480, 570, v(6.5, 9.4, -37.6), v(4.6, 8.8, -39), v(0, 8.2, -42.5), v(0, 8.2, -42.8), 48, 42, MEMORY, 0.2F),
+            new Shot(480, 570, v(3.5, 9.1, -40.4), v(2.8, 8.8, -40.6), v(-0.6, 7.9, -42.8), v(-0.4, 8.0, -43.0), 70, 62, MEMORY, 0.2F),
             // he stops to watch them
             new Shot(570, 640, v(1.0, 8.9, -40.9), v(0.6, 8.85, -41.5), v(0, 8.7, -43.5), v(0, 8.7, -43.5), 36, 30, MEMORY, 0.15F),
             // torches on the north road
             new Shot(640, 730, v(1.9, 0.6, -5), v(1.6, 0.9, -7), v(-0.3, 1.4, -17), v(0, 1.4, -12), 52, 40, RAID, 0.8F),
             // he runs
-            new Shot(730, 790, v(5.5, 1.3, -2.6), v(3.4, 1.4, -2.2), v(3.5, 1.2, 5), v(0.3, 1.3, 1), 55, 50, RAID, 1.6F),
+            new Shot(730, 790, v(1.0, 0.8, 4.0), v(-1.9, 1.2, 0.2), v(5.4, 1.2, 6.4), v(0.4, 1.3, 1.2), 60, 52, RAID, 1.6F),
             // the bell
-            new Shot(790, 880, v(2.7, 0.5, 3.0), v(1.9, 0.6, 2.3), v(0, 2.0, 0.4), v(0, 2.1, 0.4), 55, 44, RAID, 0.7F),
+            new Shot(790, 880, v(0.55, 0.45, -2.7), v(0.35, 0.65, -1.9), v(0, 1.85, 0.5), v(0, 1.9, 0.6), 58, 46, RAID, 0.7F),
             // knocking
-            new Shot(880, 960, v(-8.0, 1.75, 6.4), v(-8.6, 1.65, 5.7), v(-10.6, 1.35, 4), v(-10.6, 1.35, 4), 48, 40, RAID, 0.9F),
+            new Shot(880, 960, v(-8.1, 1.8, 6.8), v(-8.8, 1.7, 6.0), v(-10.6, 1.35, 4), v(-10.6, 1.35, 4), 48, 40, RAID, 0.9F),
             // nobody
             new Shot(960, 1030, v(-5.5, 1.6, 7.5), v(-1.5, 3.2, 11), v(-10, 1.2, 3), v(-10, 1.2, 1), 50, 56, RAID, 0.3F),
             // today
-            new Shot(1050, 1140, v(1.5, 2.25, 9.4), v(0.9, 2.05, 8.0), v(0, 1.35, -3), v(0, 1.45, -3), 52, 46, NIGHT, 0.3F),
-            new Shot(1140, LENGTH, v(3.4, 1.75, -0.4), v(-3.4, 1.75, -0.4), v(2.4, 1.6, -3.6), v(-2.4, 1.6, -3.6), 40, 40, NIGHT, 0.2F));
+            new Shot(1050, 1140, v(1.5, 2.3, 13.2), v(0.9, 2.05, 11.6), v(0, 1.35, 4.5), v(0, 1.45, 4.5), 52, 46, NIGHT, 0.3F),
+            new Shot(1140, LENGTH, v(3.4, 1.7, 8.0), v(-3.4, 1.7, 8.0), v(2.4, 1.55, 4.8), v(-2.4, 1.55, 4.8), 40, 40, NIGHT, 0.2F));
 
     private static final List<Line> LINES = List.of(
             new Line(15, 80, "Case 47."),
@@ -298,15 +300,15 @@ public final class Cutscene {
             command(level, "time set " + (day(level) + 11800));
             command(level, "weather clear");
             enter(level, "arthur", "arthur_builder", v(0, 7, -43.6), 180, "hammer");
-            enter(level, "clara", "clara", v(2.3, 7, -41.6), facing(v(2.3, 7, -41.6), v(0, 7, -43.6)), "idle");
+            enter(level, "clara", "clara", v(1.9, 7, -43.1), facing(v(1.9, 7, -43.1), v(0, 7, -43.6)), "idle");
             enter(level, "lily", "lily", v(-1, 7, -40), 0, "run");
             enter(level, "noah", "noah", v(-1, 7, -40), 0, "run");
         }
         if (t >= 481 && t < 640) {
             for (int i = 0; i < 2; i++) {
                 double a = (t - 480) * 0.085 + i * 2.4;
-                Vec3 at = v(-1.3 + Math.cos(a) * 1.5, 7, -40.6 + Math.sin(a) * 0.9);
-                Vec3 next = v(-1.3 + Math.cos(a + 0.1) * 1.5, 7, -40.6 + Math.sin(a + 0.1) * 0.9);
+                Vec3 at = v(-1.5 + Math.cos(a) * 1.3, 7, -41.7 + Math.sin(a) * 0.8);
+                Vec3 next = v(-1.5 + Math.cos(a + 0.1) * 1.3, 7, -41.7 + Math.sin(a + 0.1) * 0.8);
                 turn(level, i == 0 ? "lily" : "noah", at, facing(at, next), "run");
             }
         }
@@ -329,6 +331,7 @@ public final class Cutscene {
             }
             sound(level, v(0, 4, -24), SoundEvents.RAID_HORN.value(), 16, 0.8F);
             lamp(level, "bell", v(1.5, 2.5, 2), 11);
+            lamp(level, "face", v(-1.5, 1.5, -1.5), 10);
         }
         if (t > 640 && t < 960) {
             for (int i = 0; i < 6; i++) {
@@ -385,17 +388,17 @@ public final class Cutscene {
             lampsOut(level);
             command(level, "time set " + (day(level) + 13200));
             command(level, "weather clear");
-            enter(level, "agent", "agent", v(0, 0, 6), 180, "stand_lantern");
+            enter(level, "agent", "agent", v(0, 0, 9.5), 180, "stand_lantern");
             for (int i = 0; i < residents.size(); i++) {
                 if (level.getEntity(residents.get(i)) instanceof ActorEntity r) {
-                    Vec3 at = v((i - 2.5) * 1.3, 0, -4 + Math.abs(i - 2.5) * 0.35);
+                    Vec3 at = v((i - 2.5) * 1.3, 0, 4.4 + Math.abs(i - 2.5) * 0.35);
                     r.setInvisible(false);
-                    place(r, at, facing(at, v(0, 0, 6)));
+                    place(r, at, facing(at, v(0, 0, 9.5)));
                     r.play("stare");
                 }
             }
-            lamp(level, "left", v(-3, 2.5, -1.5), 11);
-            lamp(level, "right", v(3, 2.5, -1.5), 11);
+            lamp(level, "left", v(-3, 2.5, 6.8), 11);
+            lamp(level, "right", v(3, 2.5, 6.8), 11);
         }
         if (t == 1142) {
             sound(level, v(0, 2, 0), SoundEvents.BELL_BLOCK, 6, 0.5F);
