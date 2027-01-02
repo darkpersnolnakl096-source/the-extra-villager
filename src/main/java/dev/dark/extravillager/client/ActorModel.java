@@ -19,6 +19,10 @@ public class ActorModel extends EntityModel<ActorState> {
     @Override
     public void setupAnim(ActorState state) {
         super.setupAnim(state);
+        // props (p_) stay out of sight, everything else in it, unless the animation says otherwise
+        for (int i = 0; i < parts.length; i++) {
+            parts[i].visible = !prop(i);
+        }
         if (state.anim.isEmpty()) {
             boolean walking = state.walkAnimationSpeed > 0.05F;
             Geo.Anim stroll = geo.anims.get(walking ? "walk" : "idle");
@@ -40,8 +44,17 @@ public class ActorModel extends EntityModel<ActorState> {
         play(now, state.animTime, blend);
     }
 
+    private boolean prop(int part) {
+        return geo.parts.get(part).get("name").getAsString().startsWith("p_");
+    }
+
     private void play(Geo.Anim anim, float seconds, float weight) {
         float progress = anim.loop() ? (seconds % anim.length()) / anim.length() : Math.min(1.0F, seconds / anim.length());
+        for (Geo.Show show : anim.shows()) {
+            if (weight >= 0.5F && show.keys()[Math.round(progress * (show.keys().length - 1))] > 0.5F) {
+                parts[show.part()].visible = prop(show.part());
+            }
+        }
         for (Geo.Track track : anim.tracks()) {
             float[] v = sample(track.keys(), progress);
             ModelPart part = parts[track.part()];

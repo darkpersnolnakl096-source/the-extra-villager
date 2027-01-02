@@ -25,7 +25,10 @@ import java.util.Map;
 public final class Geo {
     public record Track(int part, float[][] keys) { }
 
-    public record Anim(float length, boolean loop, List<Track> tracks, List<Track> moves) { }
+    /** A value over one half flips a part: a prop comes into sight, anything else goes out of it. */
+    public record Show(int part, float[] keys) { }
+
+    public record Anim(float length, boolean loop, List<Track> tracks, List<Track> moves, List<Show> shows) { }
 
     public final int width, height;
     public final List<JsonObject> parts = new ArrayList<>();
@@ -41,7 +44,7 @@ public final class Geo {
         for (JsonElement e : json.getAsJsonArray("anims")) {
             JsonObject a = e.getAsJsonObject();
             anims.put(a.get("name").getAsString(), new Anim(a.get("length").getAsFloat(),
-                    !a.has("loop") || a.get("loop").getAsBoolean(), tracks(a, "tracks"), tracks(a, "moves")));
+                    !a.has("loop") || a.get("loop").getAsBoolean(), tracks(a, "tracks"), tracks(a, "moves"), shows(a)));
             animNames.add(a.get("name").getAsString());
         }
     }
@@ -62,6 +65,22 @@ public final class Geo {
             tracks.add(new Track(t.getAsJsonObject().get("part").getAsInt(), values));
         }
         return tracks;
+    }
+
+    private static List<Show> shows(JsonObject anim) {
+        List<Show> shows = new ArrayList<>();
+        if (!anim.has("show")) {
+            return shows;
+        }
+        for (JsonElement s : anim.getAsJsonArray("show")) {
+            JsonArray keys = s.getAsJsonObject().getAsJsonArray("keys");
+            float[] values = new float[keys.size()];
+            for (int i = 0; i < values.length; i++) {
+                values[i] = keys.get(i).getAsFloat();
+            }
+            shows.add(new Show(s.getAsJsonObject().get("part").getAsInt(), values));
+        }
+        return shows;
     }
 
     public static Geo load(String name) {

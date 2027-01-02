@@ -202,6 +202,11 @@ def skirt(m, n, colour, length, trim=None, panels=True):
                                ('skirtR', w / 2 - n(0.5), -n(4), n(1), n(8)), ('skirtL', -w / 2 - n(0.5), -n(4), n(1), n(8))):
         m.bone(name, 'hips', (x + dx / 2, hip + 1, z + dz / 2))
         m.box(name, x, hip + 1 - length, z, dx, length, dz, colour, front=paint, back=paint, side=paint, noise=0.1)
+    # only while sitting: cloth over the thighs, falling from the knees
+    m.bone('p_lap', 'hips', (0, hip, 0))
+    m.box('p_lap', -w / 2, hip - 3, -n(15), w, n(6), n(19), colour, noise=0.1)
+    m.box('p_lap', -w / 2, hip + 1 - length + n(8), -n(16), w, length - n(11), n(2), colour, front=paint, side=paint,
+          noise=0.1)
 
 
 def agent():
@@ -345,8 +350,9 @@ def resident(name, robe, trim, hair, skin, extra):
     skirt(m, n, robe, 24, trim=trim + (255,))
     m.box('chest', -2.5, 30, -4.5, 5, 18, 1, trim, front=buttons(0.4, 4, (40, 30, 20, 255)))
     if extra == 'hat':
-        m.box('head', -9, 58, -8.5, 18, 1, 17, (190, 158, 78), noise=0.2)
-        m.box('head', -5, 59, -5, 10, 4, 10, (190, 158, 78), front=band(0.6, 2, (110, 70, 40, 255)), noise=0.2)
+        m.bone('hat', 'head', (0, 58, 0))
+        m.box('hat', -9, 58, -8.5, 18, 1, 17, (190, 158, 78), noise=0.2)
+        m.box('hat', -5, 59, -5, 10, 4, 10, (190, 158, 78), front=band(0.6, 2, (110, 70, 40, 255)), noise=0.2)
     elif extra == 'hood':
         m.box('head', -6, 58, -5.5, 12, 3, 12, robe)
         m.box('head', -6, 47, 4, 12, 11, 3, robe)
@@ -672,13 +678,149 @@ def stare(t):
                   'armL': (-24, 0, 3), 'foreR': (-58, -46, 0), 'foreL': (-58, 46, 0)})
 
 
+def ease(t, a, b):
+    """0 before a, 1 after b, smooth between"""
+    k = min(1.0, max(0.0, (t - a) / (b - a)))
+    return k * k * (3 - 2 * k)
+
+
+def blink(t, *at):
+    return 1 if any(a <= t < a + 0.04 for a in at) else 0
+
+
+def seated(p, drop=11):
+    """on a seat half a block high: thighs level, shins down, clothes lying along the lap"""
+    p['root@'] = (0, -drop, 0)
+    for s in 'RL':
+        p['leg' + s] = (-86, 0, 2 if s == 'R' else -2)
+        p['shin' + s] = (86, 0, 0)
+    for b in ('skirtF', 'skirtR', 'skirtL', 'apronR', 'apronL', 'tailRf', 'tailLf', 'tailsR', 'tailsL'):
+        p[b] = (-82, 0, 0)
+    for b in ('skirtB', 'tailR', 'tailL'):
+        p[b] = (4, 0, 0)
+    # toggles: the lap appears, the hanging skirt panels go
+    for b in ('p_lap', 'skirtF', 'skirtB', 'skirtR', 'skirtL'):
+        p[b + '!'] = 1
+    return p
+
+
+def kneel(p, k):
+    """both knees to the ground, by the amount k"""
+    p['root@'] = (0, -12 * k, 0)
+    for s in 'RL':
+        p['leg' + s] = (-4 * k, 0, 3 if s == 'R' else -3)
+        p['shin' + s] = (94 * k, 0, 0)
+    for b in ('skirtF', 'apronR', 'apronL', 'tailRf', 'tailLf'):
+        p[b] = (-42 * k, 0, 0)
+    for b in ('skirtB', 'tailR', 'tailL'):
+        p[b] = (26 * k, 0, 0)
+    return p
+
+
+def sleep(t):
+    b = wave(t)
+    return {'hat!': 1, 'root': (-90, 0, 0), 'root@': (0, 5, 0), 'chest': (-2.2 * b, 0, 0), 'head': (8 + b, 16, 0),
+            'armR': (-12 - b, 0, 6), 'armL': (-18 - b, 0, -6), 'foreR': (-18, 0, 0), 'foreL': (-40, 30, 0),
+            'legR': (0, 0, 4), 'legL': (-6, 0, -4), 'shinL': (12, 0, 0), 'p_lids!': 1}
+
+
+def sit(t):
+    b = wave(t)
+    return seated({'torso': (3 + b, 0, 0), 'head': (2 * wave(t, 1, 0.2), 12 * wave(t, 0.5), 0),
+                   'armR': (-30 + b, 0, -4), 'armL': (-30 + b, 0, 4), 'foreR': (-44, 0, 0), 'foreL': (-44, 0, 0),
+                   'p_lids!': blink(t, 0.3, 0.8)})
+
+
+def eat(t):
+    up = ease(t, 0.15, 0.4) - ease(t, 0.65, 0.9)
+    chew = wave(t, 9) if up < 0.5 else 0.0
+    return seated({'torso': (9 - 3 * up, 0, 0), 'head': (12 - 12 * up + 2.5 * chew, 0, 0),
+                   'armR': (-34 - 10 * up, 0, -6 - 10 * up), 'foreR': (-46 - 82 * up, -28 * up, 0),
+                   'armL': (-36, 0, 6), 'foreL': (-50, 12, 0), 'p_food!': 1})
+
+
+def work(t):
+    """standing at a table: kneading, sorting, scraping"""
+    a, b = wave(t), wave(t, 1, 0.5)
+    return cloth({'torso': (17 + 3 * wave(t, 2), 4 * a, 0), 'head': (20, 5 * a, 0),
+                  'armR': (-44 - 12 * a, 0, -5), 'armL': (-44 - 12 * b, 0, 5), 'foreR': (-34 + 16 * a, 0, 0),
+                  'foreL': (-34 + 16 * b, 0, 0), 'legR': (-3, 0, 4), 'legL': (3, 0, -4)})
+
+
+def chop(t):
+    up = ease(t, 0.0, 0.55) - ease(t, 0.6, 0.74)
+    return cloth({'torso': (24 - 34 * up, -8 * up, 0), 'head': (14 - 10 * up, 0, 0),
+                  'armR': (-48 - 112 * up, 0, -8), 'armL': (-52 - 104 * up, 0, 12), 'foreR': (-18 - 40 * up, 0, 0),
+                  'foreL': (-22 - 40 * up, 0, 0), 'legR': (-16, 0, 5), 'shinR': (18, 0, 0),
+                  'legL': (12, 0, -5), 'shinL': (6, 0, 0), 'hips@': (0, -2, 0), 'p_axe!': 1})
+
+
+def sneak(t):
+    """low and careful, checking over the shoulder"""
+    p = legs(t, 22, 34)
+    for s in 'RL':
+        x, y, z = p['leg' + s]
+        p['leg' + s] = (x - 22, y, z)
+        x, y, z = p['shin' + s]
+        p['shin' + s] = (x + 38, y, z)
+    look = ease(t, 0.52, 0.62) - ease(t, 0.86, 0.96)
+    p.update({'hips@': (0, -5 + abs(wave(t, 1, 0.25)), 0), 'torso': (26, 6 * wave(t) + 16 * look, 0),
+              'chest': (8, 14 * look, 0), 'neck': (-14, 22 * look, 0), 'head': (-10, 58 * look, 0),
+              'armR': (-34 + 8 * wave(t), 0, 14), 'armL': (-34 - 8 * wave(t), 0, -14),
+              'foreR': (-52, 0, 0), 'foreL': (-52, 0, 0), 'p_lids!': blink(t, 0.4)})
+    return cloth(p, 6)
+
+
+def wash(t):
+    """knelt at a bucket, scrubbing hard at something that will not come off"""
+    look = ease(t, 0.66, 0.72) - ease(t, 0.88, 0.95)
+    rub = wave(t, 8) * (1 - look)
+    return kneel({'torso': (24 - 10 * look, 20 * look, 0), 'chest': (12 - 6 * look, 14 * look, 0),
+                  'head': (14 - 24 * look, 56 * look, 0), 'armR': (-52 - 9 * rub, 0, -10),
+                  'armL': (-52 + 9 * rub, 0, 10), 'foreR': (-16 + 14 * rub, 0, 0), 'foreL': (-16 - 14 * rub, 0, 0),
+                  'p_basin!': 1, 'p_rag!': 1}, 1.0)
+
+
+def hide(t):
+    """once: look about, put the bundle down, push it away, get up as if nothing happened"""
+    down = ease(t, 0.3, 0.45) - ease(t, 0.8, 0.93)
+    look = (ease(t, 0.04, 0.09) - ease(t, 0.14, 0.19)) - (ease(t, 0.18, 0.23) - ease(t, 0.28, 0.32)) \
+        + (ease(t, 0.92, 0.95) - ease(t, 0.98, 1.0))
+    put = ease(t, 0.48, 0.58)
+    push = math.sin(max(0.0, min(1.0, (t - 0.62) / 0.14)) * 4 * math.pi)
+    held = 1 if t < 0.6 else 0
+    arms = down if t > 0.4 else 0.0
+    return kneel({'torso': (6 + 28 * down, 22 * look, 0), 'chest': (8 * down, 12 * look, 0),
+                  'head': (8 + 6 * down, 58 * look, 0),
+                  'armR': (-14 - 36 * arms - 20 * put * down - 12 * push, 0, -8),
+                  'armL': (-14 - 36 * arms - 14 * put * down - 12 * push, 0, 8),
+                  'foreR': (-64 + 44 * arms, 0, 0), 'foreL': (-70 + 48 * arms, 0, 0),
+                  'p_bundle!': held, 'p_dropped!': 1 - held}, down)
+
+
+def nervous(t):
+    """asked where they were: wringing hands, eyes anywhere but on you, a wipe of the brow"""
+    wipe = ease(t, 0.52, 0.6) - ease(t, 0.72, 0.8)
+    gulp = ease(t, 0.3, 0.33) - ease(t, 0.36, 0.4)
+    eyes = (ease(t, 0.08, 0.12) - ease(t, 0.22, 0.26)) - (ease(t, 0.4, 0.44) - ease(t, 0.5, 0.54)) \
+        + (ease(t, 0.84, 0.87) - ease(t, 0.93, 0.96))
+    wring = wave(t, 9)
+    return cloth({'torso': (2, 5 * wave(t, 2), 3 * wave(t)), 'head': (10 - 9 * gulp + 6 * wipe, 30 * eyes, 7 * eyes),
+                  'armR': (-30 - 66 * wipe, 0, -12 + 16 * wipe), 'foreR': (-64 - 52 * wipe + 5 * wring, -40, 0),
+                  'armL': (-30, 0, 12), 'foreL': (-64 - 5 * wring, 40, 0),
+                  'legR': (-4 * max(0, wave(t, 3)), 0, 2), 'shinR': (10 * max(0, wave(t, 3)), 0, 0), 'legL': (0, 0, -2),
+                  'p_lids!': blink(t, 0.02, 0.1, 0.27, 0.34, 0.47, 0.66, 0.9)})
+
+
 ANIMS = {'idle': (idle, 4.0, True), 'walk': (walk, 1.15, True), 'walk_lantern': (walk_lantern, 1.4, True),
          'stand_lantern': (stand_lantern, 4.0, True), 'raise_lantern': (raise_lantern, 4.0, False),
          'run': (run, 0.66, True), 'hammer': (hammer, 1.1, True), 'pull_bell': (pull_bell, 1.3, True),
          'knock': (knock, 1.8, True), 'rope': (rope, 1.3, True), 'lurk': (lurk, 4.0, True), 'hunt': (hunt, 1.4, True),
          'lunge': (lunge, 1.6, False), 'dead_back': (dead_back, 1.0, False), 'dead_front': (dead_front, 1.0, False),
          'dead_slump': (dead_slump, 1.0, False), 'cower': (cower, 3.0, True), 'raider_walk': (raider_walk, 1.25, True),
-         'stare': (stare, 5.0, True)}
+         'stare': (stare, 5.0, True), 'sleep': (sleep, 5.0, True), 'sit': (sit, 5.0, True), 'eat': (eat, 2.6, True),
+         'work': (work, 1.8, True), 'chop': (chop, 1.6, True), 'sneak': (sneak, 2.4, True), 'wash': (wash, 4.0, True),
+         'hide': (hide, 6.0, False), 'nervous': (nervous, 5.0, True)}
 
 
 # ---------------------------------------------------------------- writing it out
@@ -719,7 +861,9 @@ def export(m):
             else:
                 # poses are written for the model as the game sees it: negative x swings a limb forward
                 tracks.append(dict(part=names.index(bone), keys=[[round(math.radians(c), 5) for c in v] for v in values]))
-        anims.append(dict(name=an, length=length, loop=loop, tracks=tracks, moves=moves))
+        show = [dict(part=names.index(key[:-1]), keys=[f.get(key, 0) for f in frames])
+                for key in keys if key.endswith('!') and key[:-1] in names]
+        anims.append(dict(name=an, length=length, loop=loop, tracks=tracks, moves=moves, show=show))
 
     os.makedirs(ASSETS + '/actors', exist_ok=True)
     os.makedirs(ASSETS + '/textures/entity', exist_ok=True)
@@ -784,6 +928,42 @@ def bell_rope():
     return m
 
 
+def props(m):
+    """things that appear only while an animation asks for them (names start with p_)"""
+    head_box = m.bones[m.index['head']]['boxes'][0]
+    (x0, y0, z0), (w, h, d) = head_box['at'], head_box['size']
+    u, v = head_box['uv']
+    skin = shade(m.img.getpixel(((u + d // 2) * S, (v + d + h // 2) * S)), 1.12)[:3]
+    eye_top = y0 + h * (1 - (0.48 if h < 11 else 0.42))
+    m.bone('p_lids', 'head', (0, y0, 0))
+    for at in (0.15, 0.6):
+        m.box('p_lids', x0 + w * at, eye_top - 2, z0 - 0.35, 2, 2, 1, skin, noise=0.02,
+              front=lambda d_, fw, fh: rect(d_, 0, fh - 1, fw, fh, (46, 28, 22, 255)))
+    hx, hy = m.bones[m.index['handR']]['pivot'][:2]
+    m.bone('p_food', 'handR', (hx, hy, 0))
+    m.box('p_food', hx - 2, hy - 5, -4, 4, 3, 5, (168, 116, 58), noise=0.2)
+    m.bone('p_rag', 'handR', (hx, hy, 0))
+    m.box('p_rag', hx - 2.5, hy - 6, -3, 5, 4, 5, (178, 166, 150), noise=0.22,
+          front=lambda d_, fw, fh: rect(d_, 1, 2, fw - 3, fh - 1, (112, 16, 16, 255)))
+    m.bone('p_axe', 'handR', (hx, hy - 2, 0))
+    m.box('p_axe', hx - 1, hy - 3, -14, 2, 2, 17, (110, 78, 46), noise=0.15)
+    m.box('p_axe', hx - 1, hy - 8, -15, 2, 7, 4, (150, 154, 160), noise=0.12)
+    cloth_ = (126, 108, 82)
+    stain = lambda d_, fw, fh: (rect(d_, 3, 2, fw // 2 + 3, fh - 4, (104, 14, 14, 255)),
+                                rect(d_, 0, fh // 2, fw, fh // 2 + 2, (70, 50, 34, 255)))
+    m.bone('p_bundle', 'handR', (hx, hy, 0))
+    m.box('p_bundle', hx - 4, hy - 8, -5, 8, 6, 7, cloth_, front=stain, top=stain, side=stain, noise=0.18)
+    m.bone('p_dropped', 'root', (0, 0, 0))
+    m.box('p_dropped', -2, 0, -20, 8, 5, 7, cloth_, front=stain, top=stain, side=stain, noise=0.18)
+    wood, rim = (104, 74, 46), (70, 70, 74)
+    hoop = band(0.25, 2, rim + (255,))
+    m.bone('p_basin', 'root', (0, 0, 0))
+    m.box('p_basin', -7, 0, -22, 14, 8, 12, wood, front=hoop, back=hoop, side=hoop, noise=0.16,
+          top=lambda d_, fw, fh: (rect(d_, 3, 3, fw - 3, fh - 3, (104, 36, 38, 255)),
+                                  rect(d_, 8, 6, fw // 2, fh // 2, (132, 52, 50, 255))))
+    return m
+
+
 def everyone_alive():
     people = [bell_rope(), agent(), arthur(tool=False), arthur('arthur_builder'), clara(),
             child('lily', (170, 62, 72), (120, 96, 90), (150, 96, 44), True),
@@ -806,6 +986,9 @@ def everyone():
                young_man('peter', (74, 100, 122), (110, 74, 40), (200, 154, 122)),
                child('ivy', (112, 92, 140), (90, 80, 70), (122, 56, 30), True)]
     dead = [body(r, 100 + i) for i, r in enumerate(p for p in everyone_alive() if p.name.startswith('resident_'))]
+    for m in people + batch_a:
+        if m.name.startswith('resident_') or m.name in ('edith', 'ella', 'peter', 'ivy', 'arthur'):
+            props(m)
     return people + batch_a + dead
 
 
