@@ -20,6 +20,12 @@ public class Film implements FabricClientGameTest {
         try (TestSingleplayerContext game = context.worldBuilder().create()) {
             // joining a new world starts the story and the intro by itself; let that one finish
             context.waitTicks(1400);
+            // filming takes a quarter of an hour, so it is done only when asked for
+            if (System.getenv("FILM_INTRO") == null) {
+                Lineup.shoot(context, game);
+                System.out.println("FILM done");
+                return;
+            }
             for (int pass = 0; pass < 2; pass++) {
                 // both runs must start under the same sky
                 game.getServer().runCommand("weather thunder");

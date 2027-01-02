@@ -102,7 +102,7 @@ def buttons(x, n, colour, top=0.1, step=0.2):
     return paint
 
 
-def face(skin, eye, brow, mouth=(120, 70, 60, 255), stubble=None, tired=False, child=False, hard=False):
+def face(skin, eye, brow, mouth=(120, 70, 60, 255), stubble=None, tired=False, child=False, hard=False, specs=False):
     def paint(d, w, h):
         ey = int(h * (0.48 if child else 0.42))
         for ex in (int(w * 0.17), int(w * 0.62)):
@@ -113,6 +113,12 @@ def face(skin, eye, brow, mouth=(120, 70, 60, 255), stubble=None, tired=False, c
             rect(d, ex - 1, ey - 3 + (1 if hard else 0), ex + ew + 1, ey - 1 + (1 if hard else 0), brow)
             if tired:
                 rect(d, ex, ey + 4, ex + ew, ey + 5, shade(skin, 0.72))
+        if specs:                                       # thin wire frames, painted round the eyes
+            gold = (214, 178, 96, 255)
+            for ex in (int(w * 0.17), int(w * 0.62)):
+                ew = max(3, int(w * 0.21))
+                d.rectangle([ex - 2, ey - 1, ex + ew + 1, ey + 4], outline=gold)
+            d.line([int(w * 0.38) + 1, ey, int(w * 0.62) - 2, ey], fill=gold)
         rect(d, int(w * 0.46), ey + 2, int(w * 0.54), ey + 8, shade(skin, 0.86))
         my = int(h * 0.76)
         rect(d, int(w * 0.34), my, int(w * 0.66), my + 2, mouth)
@@ -332,7 +338,7 @@ def resident(name, robe, trim, hair, skin, extra):
     """the six who stayed: heavy brows, long noses, hands folded out of sight"""
     m = Model('resident_' + name)
     n = humanoid(m, shirt=robe, trousers=(44, 34, 28), boots=(40, 28, 20), skin=skin, broad=1.08)
-    head(m, n, skin, face(skin, (60, 120, 70, 255), (46, 32, 22, 255), tired=True), hair=hair,
+    head(m, n, skin, face(skin, (60, 120, 70, 255), (46, 32, 22, 255), tired=True, specs=extra == 'specs'), hair=hair,
          beard=hair if extra in ('hat', 'hood') and name == 'henry' else None,
          long_hair=4 if name in ('martha', 'agnes', 'rose') else 0, bun=name in ('martha', 'agnes'))
     m.box('head', -1.5, 49, -7.5, 3, 7, 3, shade(skin, 0.9)[:3])                # the long nose
@@ -346,14 +352,138 @@ def resident(name, robe, trim, hair, skin, extra):
         m.box('head', -6, 47, 4, 12, 11, 3, robe)
         for x in (-6, 5):
             m.box('head', x, 49, -4, 1, 10, 8, robe)
-    elif extra == 'specs':
-        frame = (60, 44, 30)
-        for x in (-4.5, 1):
-            m.box('head', x, 55, -5.4, 4, 1, 1, frame)
-            m.box('head', x, 52, -5.4, 4, 1, 1, frame)
-        m.box('head', -0.5, 54, -5.4, 1, 1, 1, frame)
     elif extra == 'apron':
         m.box('torso', -6, 30, -4.8, 12, 16, 1, (170, 164, 152), front=lambda d, w, h: rect(d, 5, 9, 12, 20, (106, 30, 28, 255)), noise=0.1)
+    return m
+
+
+# ---------------------------------------------------------------- batch A: the hunter, the families, the dead
+def killer(name='killer'):
+    """Arthur as he hunts: drawn out, grey, still wearing the apron, and his daughter's drawing"""
+    m = Model(name)
+    skin, shirt, leather = (150, 146, 138), (62, 40, 34), (70, 48, 30)
+    n = humanoid(m, k=1.16, shirt=shirt, forearm=skin, trousers=(40, 32, 26), boots=(34, 22, 16), skin=skin,
+                 hand=(112, 106, 100), broad=1.18)
+    hip = m.bones[m.index['hips']]['pivot'][1]
+
+    def dead_face(d, w, h):
+        for ex in (int(w * .12), int(w * .58)):
+            rect(d, ex, int(h * .34), ex + int(w * .3), int(h * .58), (14, 10, 10, 255))
+        for i in range(int(w * .22), int(w * .8), 3):                           # a stitched mouth
+            rect(d, i, int(h * .72), i + 1, int(h * .86), (30, 16, 14, 255))
+        rect(d, int(w * .2), int(h * .78), int(w * .82), int(h * .78) + 1, (40, 12, 12, 255))
+        rect(d, int(w * .68), int(h * .58), int(w * .72), h, (96, 20, 18, 255))
+    head(m, n, skin, dead_face, hair=(52, 38, 28), long_hair=5, beard=(58, 44, 32), hatted=False)
+    base = m.bones[m.index['head']]['pivot'][1]
+    for x in (-3.2, 1.2):
+        m.box('head', x, base + 6, -6.2, 2, 1, 1, (222, 236, 255), glow=True, noise=0.02)
+
+    def drawing(d, w, h):
+        ink = (40, 34, 30, 255)
+        for i, (x, tall) in enumerate(((.18, .5), (.4, .46), (.62, .3), (.8, .26))):   # four of them
+            cx, top = int(w * x), int(h * (.85 - tall))
+            d.ellipse([cx - 2, top, cx + 2, top + 4], outline=ink)
+            d.line([cx, top + 4, cx, int(h * .8)], fill=ink)
+            d.line([cx - 3, top + 8, cx + 3, top + 8], fill=ink)
+        d.line([2, int(h * .88), w - 3, int(h * .88)], fill=(70, 120, 60, 255))
+    m.box('chest', -7, hip + 11, -5.6, 8, 8, 1, (218, 206, 178), front=drawing, noise=0.05)
+    m.box('chest', -4, hip + 18.5, -6, 2, 2, 1, (130, 30, 26))                  # the pin
+    rope = (150, 116, 72)
+    for k in range(9):                                                          # the bell rope, over one shoulder
+        m.box('chest', -8.5 + k * 1.8, hip + 22 - k * 1.5, -5, 3, 2, 1, rope, noise=0.22)
+        m.box('chest', -8.5 + k * 1.8, hip + 22 - k * 1.5, 4, 3, 2, 1, rope, noise=0.22)
+    for s, t, length in (('R', 1, 19), ('L', -1, 13)):
+        m.bone('apron' + s, 'hips', (t * 3, hip + 2, -4))
+        m.box('apron' + s, 0 if t > 0 else -7, hip + 2 - length, -5, 7, length, 1, leather, noise=0.2)
+        hx, hy = m.bones[m.index['hand' + s]]['pivot'][:2]
+        for i in range(3):                                                      # long fingers
+            m.box('hand' + s, hx - 2 + i * 1.6, hy - 11, -1.6, 1, 7, 1, (86, 80, 76))
+    hx, hy = m.bones[m.index['handR']]['pivot'][:2]
+    m.bone('tool', 'handR', (hx, hy - 2, 0))
+    m.box('tool', hx - 1, hy - 4, -18, 2, 2, 20, (78, 54, 32))
+    m.box('tool', hx - 3, hy - 7, -21, 6, 8, 5, (76, 74, 78), noise=0.15)
+    m.box('tool', hx - 3.2, hy - 7.2, -21.2, 6, 3, 2, (104, 22, 20), noise=0.25)
+    return m
+
+
+def shadow():
+    """what is seen at the window: the same outline, and nothing of it but the eyes"""
+    m = killer('killer_shadow')
+    eyes = m.glow.getbbox()
+    mask = m.glow.split()[3]
+    dark = Image.new('RGBA', m.img.size, (7, 7, 10, 255))
+    dark.putalpha(m.img.split()[3])
+    dark.paste(m.glow, (0, 0), mask)
+    m.img = dark
+    return m
+
+
+def woman(name, dress, shawl, hair, skin, trim, keys=False, specs=False):
+    m = Model(name)
+    n = humanoid(m, shirt=dress, forearm=skin, trousers=(60, 52, 60), boots=(44, 30, 22), skin=skin, broad=0.9)
+    head(m, n, skin, face(skin, (80, 96, 110, 255), shade(hair, 0.7), mouth=(150, 74, 70, 255), tired=True, specs=specs),
+         hair=hair, long_hair=2, bun=True)
+    skirt(m, n, dress, 23, trim=trim + (255,))
+    m.box('chest', -7, 42, -4.4, 14, 6, 8, shawl, front=band(0.76, 2, trim + (255,)), noise=0.14)
+    m.box('torso', -5, 29, -3.6, 10, 2, 7, trim)
+    if keys:
+        gold = (206, 168, 70)
+        m.box('hips', 3, 22, -5.4, 1, 6, 1, gold)
+        for x in (1.6, 3.2, 4.8):
+            m.box('hips', x, 19, -5.6, 1, 4, 1, gold)
+    return m
+
+
+def young_man(name, shirt, hair, skin):
+    m = Model(name)
+    n = humanoid(m, shirt=shirt, trousers=(52, 46, 58), boots=(48, 32, 22), skin=skin)
+    head(m, n, skin, face(skin, (70, 110, 80, 255), shade(hair, 0.7)), hair=hair)
+    m.box('chest', -6.8, 36, -4.4, 4, 11, 1, (104, 78, 50), front=buttons(0.4, 3, (180, 150, 90, 255)))
+    m.box('chest', 2.8, 36, -4.4, 4, 11, 1, (104, 78, 50))
+    m.box('neck', -2.6, 47, -2.6, 5, 2, 5, (150, 44, 38))
+    return m
+
+
+def splash(m, bones, drops, seed):
+    """paints blood onto the fronts of the boxes of these bones"""
+    r = random.Random(seed)
+    d = ImageDraw.Draw(m.img)
+    for bone in bones:
+        for b in m.bones[m.index[bone]]['boxes']:
+            (u, v), (dx, dy, dz) = b['uv'], [int(q) for q in b['size']]
+            x0, y0, w, h = (u + dz) * S, (v + dz) * S, dx * S, dy * S
+            if w < 8 or h < 8:
+                continue
+            cx, cy = x0 + r.randrange(w // 4, w - w // 4), y0 + r.randrange(h // 4, h - h // 4)
+            for _ in range(drops):
+                px = min(x0 + w - 2, max(x0, int(r.gauss(cx, w / 7))))
+                py = min(y0 + h - 2, max(y0, int(r.gauss(cy, h / 7))))
+                size = r.choice((1, 1, 2, 2, 3))
+                d.rectangle([px, py, min(x0 + w - 1, px + size), min(y0 + h - 1, py + size)],
+                            fill=(r.randrange(78, 132), 6, 8, 255))
+            for _ in range(3):                                                  # runs
+                px = min(x0 + w - 2, max(x0, int(r.gauss(cx, w / 8))))
+                d.rectangle([px, cy, px + 1, min(y0 + h - 1, cy + r.randrange(4, h // 2 + 5))], fill=(84, 4, 6, 255))
+
+
+def body(source, seed):
+    """one of the six as they are found: eyes shut, colour gone, and hurt"""
+    m = source
+    m.name = m.name.replace('resident_', 'body_')
+    skull = m.bones[m.index['head']]['boxes'][0]
+    (u, v), (dx, dy, dz) = skull['uv'], skull['size']
+    x0, y0, w, h = (u + dz) * S, (v + dz) * S, dx * S, dy * S
+    d = ImageDraw.Draw(m.img)
+    skin = m.img.getpixel((x0 + w // 2, y0 + int(h * .66)))
+    ey = y0 + int(h * .42)
+    for ex in (x0 + int(w * .17), x0 + int(w * .62)):
+        rect(d, ex - 1, ey, ex + int(w * .23), ey + 5, shade(skin, 0.82))
+        rect(d, ex, ey + 2, ex + int(w * .21), ey + 3, (40, 24, 22, 255))
+    pale = Image.blend(m.img.convert('RGB'), Image.new('RGB', m.img.size, (120, 128, 140)), 0.2).convert('RGBA')
+    pale.putalpha(m.img.split()[3])
+    m.img = pale
+    splash(m, ('chest', 'torso'), 130, seed)
+    splash(m, ('head',), 30, seed + 1)
     return m
 
 
@@ -457,6 +587,54 @@ def pull_bell(t):
                   'legL': (8 - 20 * k, 0, -5), 'shinL': (12 + 46 * k, 0, 0), 'hips@': (0, -5 * k, 0)})
 
 
+def lurk(t):
+    """standing over you: bent, breathing, the head jerking now and then"""
+    jerk = 1.0 if 0.6 < t < 0.64 or 0.68 < t < 0.7 else 0.0
+    b = wave(t, 2)
+    return cloth({'torso': (17 + 2 * b, 0, 0), 'chest': (13 + 2 * b, 0, 0), 'neck': (-14, 0, 0),
+                  'head': (-12, 6 * wave(t), 10 * wave(t) + 26 * jerk), 'armR': (-22, 0, 9), 'armL': (-26 - 2 * b, 0, -9),
+                  'foreR': (-12, 0, 0), 'foreL': (-20, 0, 0), 'tool': (38, 0, 0), 'legR': (-14, 0, 4),
+                  'shinR': (22, 0, 0), 'legL': (6, 0, -4), 'shinL': (14, 0, 0), 'hips@': (0, -2, 0)})
+
+
+def hunt(t):
+    """coming for you: long uneven strides, one arm dragging the hammer"""
+    p = legs(t, 34, 54)
+    lurch = wave(t)
+    p.update({'torso': (24, 9 * lurch, 6 * lurch), 'chest': (10, -6 * lurch, 0), 'neck': (-18, 0, 0),
+              'head': (-12, 0, 15), 'armR': (12 - 8 * lurch, 0, 12), 'armL': (-62 - 22 * lurch, 0, -10),
+              'foreR': (-8, 0, 0), 'foreL': (-30, 0, 0), 'tool': (62, 0, 0),
+              'hips@': (0, abs(wave(t, 1, 0.25)) * 2.0 - 2.4, 0)})
+    return cloth(p, 8)
+
+
+def lunge(t):
+    """once: the hammer goes up and comes down"""
+    up = min(1.0, t / 0.55)
+    down = min(1.0, max(0.0, (t - 0.62) / 0.14))
+    return cloth({'torso': (-10 * up + 46 * down, 0, 0), 'head': (-8, 0, 12), 'armR': (-165 * up + 125 * down, 0, 10),
+                  'armL': (-110 * up + 60 * down, 0, -18), 'foreR': (-40 * up + 20 * down, 0, 0),
+                  'tool': (30 * down, 0, 0), 'legR': (-34 * down, 0, 4), 'shinR': (30 * down, 0, 0),
+                  'legL': (18 * down, 0, -4), 'hips@': (0, -4 * down, 0)})
+
+
+def dead_back(t):
+    return {'root': (-90, 0, 0), 'root@': (0, 5, 0), 'head': (6, 34, 0), 'armR': (-8, 0, 62), 'armL': (4, 0, -28),
+            'foreR': (-46, 0, 0), 'foreL': (-10, 0, 0), 'legR': (2, 0, 14), 'legL': (-4, 0, -6), 'shinL': (8, 0, 0)}
+
+
+def dead_front(t):
+    return {'root': (90, 0, 0), 'root@': (0, 6, 0), 'head': (-14, 72, 0), 'armR': (-158, 0, 14), 'armL': (-18, 0, -24),
+            'foreR': (-34, 0, 0), 'legR': (0, 0, 10), 'legL': (6, 0, -12), 'shinR': (26, 0, 0)}
+
+
+def dead_slump(t):
+    """sat against a wall, chin on chest"""
+    return {'root@': (0, -23, 0), 'torso': (10, 0, 6), 'chest': (14, 0, 5), 'neck': (18, 0, 0), 'head': (26, 8, 16),
+            'legR': (-88, 7, 0), 'legL': (-84, -14, 0), 'shinL': (6, 0, 0), 'armR': (-14, 0, 16), 'armL': (-34, 0, -8),
+            'foreR': (-8, 0, 0), 'foreL': (-52, 30, 0)}
+
+
 def rope(t):
     """the bell rope, dragged down with each haul"""
     return {'head@': (0, -6 * (1 - math.cos(t * 2 * math.pi)) / 2, 0)}
@@ -497,7 +675,9 @@ def stare(t):
 ANIMS = {'idle': (idle, 4.0, True), 'walk': (walk, 1.15, True), 'walk_lantern': (walk_lantern, 1.4, True),
          'stand_lantern': (stand_lantern, 4.0, True), 'raise_lantern': (raise_lantern, 4.0, False),
          'run': (run, 0.66, True), 'hammer': (hammer, 1.1, True), 'pull_bell': (pull_bell, 1.3, True),
-         'knock': (knock, 1.8, True), 'rope': (rope, 1.3, True), 'cower': (cower, 3.0, True), 'raider_walk': (raider_walk, 1.25, True),
+         'knock': (knock, 1.8, True), 'rope': (rope, 1.3, True), 'lurk': (lurk, 4.0, True), 'hunt': (hunt, 1.4, True),
+         'lunge': (lunge, 1.6, False), 'dead_back': (dead_back, 1.0, False), 'dead_front': (dead_front, 1.0, False),
+         'dead_slump': (dead_slump, 1.0, False), 'cower': (cower, 3.0, True), 'raider_walk': (raider_walk, 1.25, True),
          'stare': (stare, 5.0, True)}
 
 
@@ -604,8 +784,8 @@ def bell_rope():
     return m
 
 
-def everyone():
-    return [bell_rope(), agent(), arthur(tool=False), arthur('arthur_builder'), clara(),
+def everyone_alive():
+    people = [bell_rope(), agent(), arthur(tool=False), arthur('arthur_builder'), clara(),
             child('lily', (170, 62, 72), (120, 96, 90), (150, 96, 44), True),
             child('noah', (78, 108, 76), (74, 58, 44), (96, 62, 36), False),
             raider('raider_torch', (58, 40, 40), 'torch'), raider('raider_axe', (46, 48, 52), 'axe'),
@@ -615,6 +795,18 @@ def everyone():
             resident('rose', (84, 86, 92), (44, 44, 50), (120, 58, 32), (198, 154, 124), 'apron'),
             resident('henry', (168, 160, 148), (120, 36, 32), (44, 32, 26), (178, 128, 100), 'apron'),
             resident('agnes', (74, 92, 72), (150, 122, 80), (168, 160, 152), (194, 152, 128), 'hood')]
+    return people
+
+
+def everyone():
+    people = everyone_alive()
+    batch_a = [killer(), shadow(),
+               woman('edith', (74, 58, 82), (60, 62, 70), (170, 166, 160), (196, 154, 130), (188, 160, 110), keys=True, specs=True),
+               woman('ella', (150, 110, 66), (92, 104, 76), (96, 56, 30), (208, 162, 132), (214, 196, 160)),
+               young_man('peter', (74, 100, 122), (110, 74, 40), (200, 154, 122)),
+               child('ivy', (112, 92, 140), (90, 80, 70), (122, 56, 30), True)]
+    dead = [body(r, 100 + i) for i, r in enumerate(p for p in everyone_alive() if p.name.startswith('resident_'))]
+    return people + batch_a + dead
 
 
 if __name__ == '__main__':

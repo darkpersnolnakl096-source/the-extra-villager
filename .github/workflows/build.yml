@@ -18,7 +18,7 @@ jobs:
         run: ./gradlew build --no-configuration-cache
       - name: Play the story on a real server
         run: ./ci-play.sh
-      - name: Film the intro in a real client
+      - name: Photograph the models in a real client (FILM_INTRO=1 films the intro instead)
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri ffmpeg >/dev/null
           export JAVA_TOOL_OPTIONS=-Dfabric.client.gametest.disableNetworkSynchronizer=true
@@ -30,6 +30,7 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/out /tmp/f
+          find . -path '*screenshots*' -name '*line_*.png' -exec cp {} /tmp/out/ \;
           find . -path '*screenshots*' -name '*cut_*.png' | while read -r p; do cp "$p" "/tmp/f/cut_${p##*cut_}"; done
           n=$(ls /tmp/f | wc -l); echo "frames $n"
           if [ "$n" -gt 0 ]; then ffmpeg -loglevel error -framerate $(python3 -c "print($n/61)") -pattern_type glob -i '/tmp/f/*.png' -vf format=yuv420p -r 20 -crf 19 -maxrate 10M -bufsize 20M /tmp/out/intro.mp4; fi
