@@ -365,6 +365,9 @@ public final class Cutscene {
         move(level, "arthur", v(6, 0, 7), v(0, 0, 0.9), 731, 789, "run", "idle");
         if (t == 790) {
             turn(level, "arthur", v(0, 0, 0.47), 180, "pull_bell");
+            // light him from the camera's side of the rope
+            lamp(level, "pull", v(1.6, 1.6, 1.4), 13);
+            lamp(level, "pull_face", v(0.9, 1.4, -1.3), 12);
             enter(level, "rope", "bell_rope", v(0, 0, 0), 180, "rope");
         }
         // one peal for each haul on the rope
