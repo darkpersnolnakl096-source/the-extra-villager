@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "extravillager:block/room_chair"
+  },
+  "facing=east": {
+   "model": "extravillager:block/room_chair",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "extravillager:block/room_chair",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "extravillager:block/room_chair",
+   "y": 270
+  }
+ }
+}

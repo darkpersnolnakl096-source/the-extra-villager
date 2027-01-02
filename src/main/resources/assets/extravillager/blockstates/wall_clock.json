@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "extravillager:block/wall_clock"
+  },
+  "facing=east": {
+   "model": "extravillager:block/wall_clock",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "extravillager:block/wall_clock",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "extravillager:block/wall_clock",
+   "y": 270
+  }
+ }
+}

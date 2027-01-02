@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "extravillager:block/key_rack"
+  },
+  "facing=east": {
+   "model": "extravillager:block/key_rack",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "extravillager:block/key_rack",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "extravillager:block/key_rack",
+   "y": 270
+  }
+ }
+}

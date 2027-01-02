@@ -4,5 +4,16 @@
  "item.extravillager.magnifier": "Magnifying Glass",
  "item.extravillager.fingerprint_kit": "Fingerprint Kit",
  "item.extravillager.uv_torch": "UV Torch",
- "item.extravillager.notebook": "Case Notebook"
+ "item.extravillager.notebook": "Case Notebook",
+ "block.extravillager.hotel_bed": "Hotel Bed",
+ "block.extravillager.wardrobe": "Wardrobe",
+ "block.extravillager.room_table": "Room Table",
+ "block.extravillager.room_chair": "Chair",
+ "block.extravillager.hotel_window": "Window",
+ "block.extravillager.wall_clock": "Wall Clock",
+ "block.extravillager.reception_desk": "Reception Desk",
+ "block.extravillager.reception_desk_bell": "Reception Desk with Bell",
+ "block.extravillager.key_rack": "Key Rack",
+ "block.extravillager.table_lamp": "Lamp",
+ "block.extravillager.hotel_door": "Hotel Room Door"
 }

@@ -1,0 +1,31 @@
+{
+ "variants": {
+  "facing=north,half=lower": {
+   "model": "extravillager:block/hotel_bed"
+  },
+  "facing=north,half=upper": {
+   "model": "extravillager:block/empty"
+  },
+  "facing=east,half=lower": {
+   "model": "extravillager:block/hotel_bed",
+   "y": 90
+  },
+  "facing=east,half=upper": {
+   "model": "extravillager:block/empty"
+  },
+  "facing=south,half=lower": {
+   "model": "extravillager:block/hotel_bed",
+   "y": 180
+  },
+  "facing=south,half=upper": {
+   "model": "extravillager:block/empty"
+  },
+  "facing=west,half=lower": {
+   "model": "extravillager:block/hotel_bed",
+   "y": 270
+  },
+  "facing=west,half=upper": {
+   "model": "extravillager:block/empty"
+  }
+ }
+}

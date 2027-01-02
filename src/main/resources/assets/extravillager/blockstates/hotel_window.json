@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "extravillager:block/hotel_window"
+  },
+  "facing=east": {
+   "model": "extravillager:block/hotel_window",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "extravillager:block/hotel_window",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "extravillager:block/hotel_window",
+   "y": 270
+  }
+ }
+}

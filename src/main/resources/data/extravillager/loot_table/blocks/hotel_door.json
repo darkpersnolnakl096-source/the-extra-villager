@@ -1,0 +1,1 @@
+{"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "extravillager:hotel_door"}], "conditions": [{"condition": "minecraft:block_state_property", "block": "extravillager:hotel_door", "properties": {"half": "lower"}}]}]}

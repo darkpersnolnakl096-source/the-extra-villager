@@ -25,6 +25,7 @@ public class ExtraVillagerMod implements ModInitializer {
     public void onInitialize() {
         Actors.register();
         Gear.register();
+        Furniture.register();
         Director.register();
         Cutscene.register();
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> server.execute(() -> {
