@@ -220,20 +220,23 @@ def toy():
     """a little wooden horse on wheels, one wheel gone"""
     m = model('toy')
     wood, red, black = (168, 122, 72), (150, 40, 36), (34, 26, 22)
-    m.box('root', -2, 4, -6, 4, 5, 11, wood, noise=0.14, top=band(0.35, 12, red + (255,)))
-    m.box('root', -1.5, 8, -8, 3, 6, 3, wood, noise=0.14)
-    m.box('root', -1.5, 11, -11, 3, 4, 5, wood, noise=0.14,
-          side=lambda d, w, h: rect(d, w // 3, 3, w // 3 + 3, 6, black + (255,)))
+
+    def box(bone, x, y, z, dx, dy, dz, colour, **kw):          # lies side on, so that it reads as a horse
+        box(bone, z, y, x, dz, dy, dx, colour, **kw)
+    box('root', -2, 4, -6, 4, 5, 11, wood, noise=0.14, top=lambda d, w, h: rect(d, int(w * .35), 0, int(w * .35) + 12, h, red + (255,)))
+    box('root', -1.5, 8, -8, 3, 6, 3, wood, noise=0.14)
+    box('root', -1.5, 11, -11, 3, 4, 5, wood, noise=0.14,
+          front=lambda d, w, h: rect(d, w // 3, 3, w // 3 + 3, 6, black + (255,)))
     for x in (-1.2, 0.2):
-        m.box('root', x, 15, -8, 1, 2, 1, wood)
-    m.box('root', -0.5, 9, -5, 1, 5, 4, black, noise=0.2)
-    m.box('root', -0.5, 3, 5, 1, 5, 2, black, noise=0.2)
+        box('root', x, 15, -8, 1, 2, 1, wood)
+    box('root', -0.5, 9, -5, 1, 5, 4, black, noise=0.2)
+    box('root', -0.5, 3, 5, 1, 5, 2, black, noise=0.2)
     for x in (-1.8, 0.8):
         for z in (-5, 3):
-            m.box('root', x, 2, z, 1, 3, 2, wood)
-    m.box('root', -4, 1, -7, 8, 1, 14, (110, 78, 48), noise=0.14)
+            box('root', x, 2, z, 1, 3, 2, wood)
+    box('root', -4, 1, -7, 8, 1, 14, (110, 78, 48), noise=0.14)
     for x, z in ((-5, -6), (4, -6), (-5, 3)):
-        m.box('root', x, 0, z, 1, 3, 3, red, noise=0.1)
+        box('root', x, 0, z, 1, 3, 3, red, noise=0.1)
     return m
 
 
