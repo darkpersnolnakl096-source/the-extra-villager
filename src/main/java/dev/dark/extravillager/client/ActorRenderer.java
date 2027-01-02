@@ -16,7 +16,7 @@ public class ActorRenderer extends MobRenderer<ActorEntity, ActorState, ActorMod
     private final Identifier texture;
 
     public ActorRenderer(EntityRendererProvider.Context context, String name, ActorModel model) {
-        super(context, model, 0.4F);
+        super(context, model, name.equals("bell_rope") ? 0.0F : 0.4F);
         this.texture = id("textures/entity/" + name + ".png");
         // lanterns and torch flames shine in the dark
         if (ActorRenderer.class.getResource("/assets/extravillager/textures/entity/" + name + "_glow.png") != null) {

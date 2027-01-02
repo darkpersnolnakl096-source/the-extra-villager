@@ -16,7 +16,7 @@ import java.util.Map;
 public final class Actors {
     public static final List<String> NAMES = List.of("agent", "arthur", "arthur_builder", "clara", "lily", "noah",
             "raider_torch", "raider_axe", "resident_tom", "resident_martha", "resident_george", "resident_rose",
-            "resident_henry", "resident_agnes");
+            "resident_henry", "resident_agnes", "bell_rope");
     public static final Map<String, EntityType<ActorEntity>> TYPES = new LinkedHashMap<>();
 
     private Actors() {

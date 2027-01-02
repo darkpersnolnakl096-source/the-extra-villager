@@ -64,10 +64,10 @@ public final class Cutscene {
             new Shot(640, 730, v(1.9, 0.6, -5), v(1.6, 0.9, -7), v(-0.3, 1.4, -17), v(0, 1.4, -12), 52, 40, RAID, 0.8F),
             // he runs
             new Shot(730, 790, v(1.0, 0.8, 4.0), v(-1.9, 1.2, 0.2), v(5.4, 1.2, 6.4), v(0.4, 1.3, 1.2), 60, 52, RAID, 1.6F),
-            // the bell: his face and both arms
-            new Shot(790, 842, v(0.5, 0.95, -1.2), v(0.35, 1.05, -0.95), v(0, 1.7, 0.85), v(0, 1.75, 0.85), 44, 38, RAID, 0.7F),
-            // and the whole haul, from the ground
-            new Shot(842, 880, v(-0.7, 0.35, -1.5), v(-0.5, 0.4, -1.25), v(0, 1.75, 0.6), v(0, 1.85, 0.6), 54, 48, RAID, 0.9F),
+            // the bell: the man, the rope in his hands and the bell above, all at one distance
+            new Shot(790, 842, v(2.7, 1.15, 1.9), v(2.4, 1.2, 1.5), v(0, 1.5, 0.2), v(0, 1.55, 0.2), 50, 46, RAID, 0.5F),
+            // his face as he hauls
+            new Shot(842, 880, v(1.25, 1.0, -1.35), v(1.05, 1.05, -1.15), v(0, 1.55, 0.3), v(0, 1.6, 0.3), 48, 42, RAID, 0.7F),
             // knocking
             new Shot(880, 960, v(-7.7, 1.8, 2.9), v(-8.4, 1.7, 3.15), v(-10.8, 1.2, 3.95), v(-10.8, 1.2, 4.0), 48, 42, RAID, 0.9F),
             // nobody
@@ -364,7 +364,8 @@ public final class Cutscene {
         }
         move(level, "arthur", v(6, 0, 7), v(0, 0, 0.9), 731, 789, "run", "idle");
         if (t == 790) {
-            turn(level, "arthur", v(0, 0, 0.85), 180, "pull_bell");
+            turn(level, "arthur", v(0, 0, 0.47), 180, "pull_bell");
+            enter(level, "rope", "bell_rope", v(0, 0, 0), 180, "rope");
         }
         // one peal for each haul on the rope
         if (t >= 803 && t < 880 && (t - 803) % 26 == 0) {
@@ -372,7 +373,7 @@ public final class Cutscene {
             cue("bell", 0.9F, 1.0F);
         }
         if (t == 880) {
-            leave(level, "arthur");
+            leave(level, "arthur", "rope");
             lamp(level, "door", v(-10, 1.5, 3.2), 12);
             enter(level, "clara", "clara", v(-10.05, 0, 4.3), 90, "knock");
             enter(level, "lily", "lily", v(-9.5, 0, 5.3), 120, "cower");

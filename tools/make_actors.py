@@ -162,7 +162,7 @@ def humanoid(m, k=1.0, shirt=(90, 90, 90), trousers=(40, 38, 40), boots=(30, 24,
     return n
 
 
-def head(m, n, skin, paint, hair=None, beard=None, long_hair=0, bun=False, braids=False):
+def head(m, n, skin, paint, hair=None, beard=None, long_hair=0, bun=False, braids=False, hatted=False):
     base = m.bones[m.index['head']]['pivot'][1]
     w, h, d = n(10), n(11), n(9)
     m.box('head', -w / 2, base, -d / 2, w, h, d, skin, front=paint, noise=0.04)
@@ -170,8 +170,9 @@ def head(m, n, skin, paint, hair=None, beard=None, long_hair=0, bun=False, braid
     for x in (-w / 2 - n(1), w / 2):
         m.box('head', x, base + n(4), -n(1), n(1), n(3), n(2), skin)
     if hair:
-        m.box('head', -w / 2 - 0.5, base + h - n(2), -d / 2 - 0.5, w + 1, n(3), d + 1, hair, noise=0.16)
-        m.box('head', -w / 2 - 0.5, base + n(2) - long_hair, d / 2 - n(1.5), w + 1, n(7) + long_hair, n(2), hair, noise=0.16)
+        if not hatted:
+            m.box('head', -w / 2 - 0.5, base + h - n(2), -d / 2 - 0.5, w + 1, n(3), d + 1, hair, noise=0.16)
+        m.box('head', -w / 2 - 0.5, base + n(2) - long_hair, d / 2 - 1.4, w + 1, n(7) + long_hair, n(2), hair, noise=0.16)
         for x in (-w / 2 - 0.5, w / 2 - n(1) + 0.5):
             m.box('head', x, base + n(5), -n(1), n(1), n(4), d // 2 + 1, hair, noise=0.16)
     if bun:
@@ -202,7 +203,7 @@ def agent():
     coat, dark, skin = (40, 46, 60), (24, 27, 36), (192, 148, 118)
     n = humanoid(m, shirt=coat, sleeve=coat, trousers=(30, 30, 36), boots=(28, 20, 16), skin=skin, hand=(34, 28, 24))
     head(m, n, skin, face(skin, (70, 84, 96, 255), (44, 32, 26, 255), stubble=(110, 82, 70, 255), tired=True, hard=True),
-         hair=(48, 36, 28))
+         hair=(48, 36, 28), hatted=True)
     hb = 49
     m.box('head', -8, hb + 9, -7.5, 16, 1, 15, dark)                           # brim
     m.box('head', -5.5, hb + 10, -5, 11, 5, 10, dark, front=band(0.62, 3, (74, 52, 40, 255)),
@@ -449,10 +450,16 @@ def hammer(t):
 def pull_bell(t):
     # both hands on the rope, hauling with the whole body
     k = (1 - math.cos(t * 2 * math.pi)) / 2
-    return cloth({'torso': (-8 + 26 * k, 0, 0), 'chest': (10 * k, 0, 0), 'head': (-30 + 38 * k, 0, 0),
-                  'armR': (-168 + 92 * k, 0, -8), 'armL': (-160 + 88 * k, 0, 8), 'foreR': (-14 - 40 * k, 0, 0),
-                  'foreL': (-18 - 40 * k, 0, 0), 'legR': (-8 - 26 * k, 0, 5), 'shinR': (10 + 52 * k, 0, 0),
+    return cloth({'torso': (-6 + 16 * k, 0, 0), 'chest': (5 * k, 0, 0), 'head': (-28 + 30 * k, 0, 0),
+                  'armR': (-136 + 104 * k, 0, 17 - 3 * k), 'armL': (-130 + 102 * k, 0, -17 + 3 * k),
+                  'foreR': (-10 - 66 * k, 0, 0), 'foreL': (-14 - 66 * k, 0, 0),
+                  'legR': (-8 - 26 * k, 0, 5), 'shinR': (10 + 52 * k, 0, 0),
                   'legL': (8 - 20 * k, 0, -5), 'shinL': (12 + 46 * k, 0, 0), 'hips@': (0, -5 * k, 0)})
+
+
+def rope(t):
+    """the bell rope, dragged down with each haul"""
+    return {'head@': (0, -6 * (1 - math.cos(t * 2 * math.pi)) / 2, 0)}
 
 
 def knock(t):
@@ -490,7 +497,7 @@ def stare(t):
 ANIMS = {'idle': (idle, 4.0, True), 'walk': (walk, 1.15, True), 'walk_lantern': (walk_lantern, 1.4, True),
          'stand_lantern': (stand_lantern, 4.0, True), 'raise_lantern': (raise_lantern, 4.0, False),
          'run': (run, 0.66, True), 'hammer': (hammer, 1.1, True), 'pull_bell': (pull_bell, 1.3, True),
-         'knock': (knock, 1.8, True), 'cower': (cower, 3.0, True), 'raider_walk': (raider_walk, 1.25, True),
+         'knock': (knock, 1.8, True), 'rope': (rope, 1.3, True), 'cower': (cower, 3.0, True), 'raider_walk': (raider_walk, 1.25, True),
          'stare': (stare, 5.0, True)}
 
 
@@ -514,7 +521,8 @@ def export(m):
         boxes = []
         for c in b['boxes']:
             (x, y, z), (dx, dy, dz) = c['at'], c['size']
-            boxes.append([c['uv'][0], c['uv'][1], o[0] - (x + dx), o[1] - (y + dy), z - o[2], dx, dy, dz, c['inflate']])
+            lift = round((len(boxes) * 5 + m.index[b['name']] * 3) % 11 * 0.018, 3)
+            boxes.append([c['uv'][0], c['uv'][1], o[0] - (x + dx), o[1] - (y + dy), z - o[2], dx, dy, dz, c['inflate'] + lift])
         parts.append(dict(name=b['name'], parent=b['parent'], pivot=pivot, rot=[0, 0, 0], boxes=boxes))
 
     anims = []
@@ -585,8 +593,19 @@ def bbmodel(m, sampled, names):
               open(f'{HERE}/models/{m.name}.bbmodel', 'w'), separators=(',', ':'))
 
 
+def bell_rope():
+    m = Model('bell_rope')
+    m.bone('root', None, (0, 0, 0))
+    m.bone('head', 'root', (0, 24, 0))
+    hemp = (176, 138, 84)
+    twist = lambda d, w, h: [rect(d, 0, j, w, j + 2, (120, 90, 52, 255)) for j in range(0, h, 7)]
+    m.box('head', -1, 24, -1, 2, 52, 2, hemp, front=twist, back=twist, side=twist, noise=0.16)
+    m.box('head', -2, 20, -2, 4, 5, 4, hemp, noise=0.22)
+    return m
+
+
 def everyone():
-    return [agent(), arthur(tool=False), arthur('arthur_builder'), clara(),
+    return [bell_rope(), agent(), arthur(tool=False), arthur('arthur_builder'), clara(),
             child('lily', (170, 62, 72), (120, 96, 90), (150, 96, 44), True),
             child('noah', (78, 108, 76), (74, 58, 44), (96, 62, 36), False),
             raider('raider_torch', (58, 40, 40), 'torch'), raider('raider_axe', (46, 48, 52), 'axe'),
