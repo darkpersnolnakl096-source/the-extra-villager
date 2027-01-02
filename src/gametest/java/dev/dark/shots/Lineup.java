@@ -39,23 +39,24 @@ final class Lineup {
         int y = Y;
         run(game,
                 // a bed for the sleeper
-                "fill -7 " + y + " -2 -6 " + y + " -2 smooth_stone_slab",
+                "fill -6 " + y + " -2 -5 " + y + " -2 smooth_stone_slab",
                 // a seat, and a seat with a table
-                "setblock -2 " + y + " -2 oak_slab", "setblock 2 " + y + " -2 oak_slab",
-                "setblock 1 " + y + " -2 oak_slab[type=top]",
+                "setblock -3 " + y + " -2 oak_slab", "setblock 0 " + y + " -2 oak_slab",
+                "setblock -1 " + y + " -2 oak_slab[type=top]",
                 // a work table and a chopping log
-                "setblock 4 " + y + " -2 oak_slab[type=top]", "setblock 7 " + y + " -2 oak_log",
-                "tp @a 0.5 " + (y + 2.6) + " 8.0 180 24");
+                "setblock 2 " + y + " -2 oak_slab[type=top]", "setblock 4 " + y + " -2 oak_log",
+                "tp @a 0.0 " + (y + 1.9) + " 7.5 180 22");
+        context.runOnClient(client -> client.options.fov().set(45));
         List<Place> places = List.of(
-                new Place("resident_tom", "sleep", -6.9, -1.5, 0.5, 90),
-                new Place("ella", "sit", -1.4, -1.5, 0, 90),
-                new Place("peter", "eat", 2.6, -1.5, 0, 90),
-                new Place("edith", "work", 5.6, -1.5, 0, 90),
-                new Place("resident_george", "chop", 8.6, -1.5, 0, 90),
-                new Place("resident_henry", "sneak", -4.6, 2.0, 0, 45),
-                new Place("resident_rose", "wash", -1.4, 2.0, 0, 50),
-                new Place("resident_martha", "hide", 2.0, 2.0, 0, 40),
-                new Place("resident_agnes", "nervous", 5.0, 2.0, 0, 10));
+                new Place("resident_tom", "sleep", -5.9, -1.5, 0.5, 90),
+                new Place("ella", "sit", -2.7, -1.5, 0, 90),
+                new Place("peter", "eat", 0.3, -1.5, 0, 90),
+                new Place("edith", "work", 3.5, -1.5, 0, 90),
+                new Place("resident_george", "chop", 5.6, -1.5, 0, 90),
+                new Place("resident_henry", "sneak", -3.6, 1.2, 0, 45),
+                new Place("resident_rose", "wash", -1.2, 1.2, 0, 50),
+                new Place("resident_martha", "hide", 1.4, 1.2, 0, 40),
+                new Place("resident_agnes", "nervous", 3.8, 1.2, 0, 10));
         context.waitTicks(20);
         game.getServer().runOnServer(server -> {
             ServerLevel level = server.overworld();

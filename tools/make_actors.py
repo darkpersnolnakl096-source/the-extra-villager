@@ -910,7 +910,7 @@ def bbmodel(m, sampled, names):
     m.img.save(buf, 'PNG')
     os.makedirs(HERE + '/models', exist_ok=True)
     json.dump(dict(meta=dict(format_version='4.10', model_format='free', box_uv=True), name=m.name,
-                   resolution=dict(width=TW, height=TH), elements=elements, outliner=[groups[0]],
+                   resolution=dict(width=TW, height=TH), elements=elements, outliner=[g for g, b in zip(groups, m.bones) if b['parent'] < 0],
                    textures=[dict(name=m.name + '.png', uuid=uid('tex'), width=TW * S, height=TH * S, uv_width=TW,
                                   uv_height=TH, source='data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode())],
                    animations=animations),
@@ -953,11 +953,11 @@ def props(m):
                                 rect(d_, 0, fh // 2, fw, fh // 2 + 2, (70, 50, 34, 255)))
     m.bone('p_bundle', 'handR', (hx, hy, 0))
     m.box('p_bundle', hx - 4, hy - 8, -5, 8, 6, 7, cloth_, front=stain, top=stain, side=stain, noise=0.18)
-    m.bone('p_dropped', 'root', (0, 0, 0))
+    m.bone('p_dropped', None, (0, 0, 0))                          # on the floor, whatever the body does
     m.box('p_dropped', -2, 0, -20, 8, 5, 7, cloth_, front=stain, top=stain, side=stain, noise=0.18)
     wood, rim = (104, 74, 46), (70, 70, 74)
     hoop = band(0.25, 2, rim + (255,))
-    m.bone('p_basin', 'root', (0, 0, 0))
+    m.bone('p_basin', None, (0, 0, 0))                          # on the floor, whatever the body does
     m.box('p_basin', -7, 0, -22, 14, 8, 12, wood, front=hoop, back=hoop, side=hoop, noise=0.16,
           top=lambda d_, fw, fh: (rect(d_, 3, 3, fw - 3, fh - 3, (104, 36, 38, 255)),
                                   rect(d_, 8, 6, fw // 2, fh // 2, (132, 52, 50, 255))))
