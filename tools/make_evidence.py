@@ -329,8 +329,53 @@ def plan():
     return m
 
 
+def board():
+    """the wall of the case: photographs, notes and red string, on two legs"""
+    m, rng = model('board'), random.Random(13)
+    cork, wood = (160, 118, 72), (86, 58, 36)
+    red = (170, 30, 28, 255)
+
+    def pinned(d, w, h):
+        speckle_ = random.Random(3)
+        for _ in range(w * h // 12):
+            d.point((speckle_.randrange(w), speckle_.randrange(h)), fill=speckle_.choice(((132, 94, 56, 255), (184, 142, 94, 255))))
+        def photo(x, y, skin, hair):
+            d.rectangle([x, y, x + 26, y + 32], fill=(232, 228, 214, 255))
+            d.rectangle([x + 3, y + 3, x + 23, y + 24], fill=(70, 74, 82, 255))
+            d.rectangle([x + 9, y + 9, x + 17, y + 19], fill=skin)
+            d.rectangle([x + 8, y + 7, x + 18, y + 10], fill=hair)
+            d.rectangle([x + 7, y + 19, x + 19, y + 24], fill=(52, 44, 40, 255))
+            d.ellipse([x + 10, y - 3, x + 16, y + 3], fill=red)
+        spots = [(14, 12), (62, 8), (110, 14), (16, 66), (64, 70), (112, 64)]
+        mid = (w // 2 + 4, h // 2 + 2)
+        for x, y in spots:
+            d.line([x + 13, y + 1, mid[0], mid[1]], fill=red, width=2)
+        looks = [((188, 142, 112, 255), (80, 56, 32, 255)), ((192, 150, 124, 255), (126, 118, 112, 255)),
+                 ((180, 138, 110, 255), (60, 44, 34, 255)), ((198, 154, 124, 255), (120, 58, 32, 255)),
+                 ((178, 128, 100, 255), (44, 32, 26, 255)), ((194, 152, 128, 255), (168, 160, 152, 255))]
+        for (x, y), (skin, hair) in zip(spots, looks):                    # the six who stayed
+            photo(x, y, skin, hair)
+        d.rectangle([mid[0] - 10, mid[1] - 10, mid[0] + 10, mid[1] + 10], fill=(236, 214, 110, 255))
+        d.arc([mid[0] - 5, mid[1] - 7, mid[0] + 5, mid[1] + 1], 180, 90, fill=INK, width=2)   # who?
+        d.line([mid[0], mid[1] + 1, mid[0], mid[1] + 3], fill=INK, width=2)
+        d.rectangle([mid[0] - 1, mid[1] + 6, mid[0] + 1, mid[1] + 8], fill=INK)
+        for x, y in ((w - 40, 24), (w - 36, 70)):
+            d.rectangle([x, y, x + 28, y + 24], fill=(224, 212, 176, 255))
+            for k in range(4):
+                d.line([x + 3, y + 5 + k * 5, x + 24 - (k % 2) * 7, y + 5 + k * 5], fill=INK)
+
+    m.box('root', -23, 20, -1, 46, 30, 2, cork, front=pinned, noise=0.06)
+    for y in (18, 50):
+        m.box('root', -25, y, -2, 50, 2, 4, wood, noise=0.16)
+    for x in (-25, 23):
+        m.box('root', x, 20, -2, 2, 30, 4, wood, noise=0.16)
+        m.box('root', x, 0, -1, 2, 18, 2, wood, noise=0.16)
+        m.box('root', x - 1, 0, -6, 4, 2, 12, wood, noise=0.16)
+    return m
+
+
 ALL = [footprint, blood, handprint, fingerprint, hammer, knife, pages, letter, diary, drawing, toy, key, boots,
-       cloth, plan]
+       cloth, plan, board]
 
 if __name__ == '__main__':
     for make in ALL:

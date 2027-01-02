@@ -21,7 +21,7 @@ public final class Actors {
             "body_tom", "body_martha", "body_george", "body_rose", "body_henry", "body_agnes",
             // evidence (tools/make_evidence.py): things, not people
             "ev_footprint", "ev_blood", "ev_handprint", "ev_fingerprint", "ev_hammer", "ev_knife", "ev_pages",
-            "ev_letter", "ev_diary", "ev_drawing", "ev_toy", "ev_key", "ev_boots", "ev_cloth", "ev_plan");
+            "ev_letter", "ev_diary", "ev_drawing", "ev_toy", "ev_key", "ev_boots", "ev_cloth", "ev_plan", "ev_board");
     public static final Map<String, EntityType<ActorEntity>> TYPES = new LinkedHashMap<>();
 
     private Actors() {
