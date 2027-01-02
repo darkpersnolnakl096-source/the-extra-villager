@@ -33,6 +33,7 @@ final class Lineup {
             int slot = i;
             context.runOnClient(client -> client.player.getInventory().setSelectedSlot(slot));
             context.waitTicks(20);
+            context.runOnClient(client -> client.gui.getChat().clearMessages(false));
             context.takeScreenshot(TestScreenshotOptions.of("line_hold_" + kit.get(i)).withSize(1920, 1080));
         }
         // the board

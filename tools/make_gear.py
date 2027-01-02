@@ -64,8 +64,9 @@ class Item:
             'fixed': view((0, 180, 0), (0, 0, 0), 1.0),
             'thirdperson_righthand': view((0, 180, 0), (0, 3, 0.5), 0.55),
             'thirdperson_lefthand': view((0, 180, 0), (0, 3, 0.5), 0.55),
-            'firstperson_righthand': view(first, first_move, first_scale),
-            'firstperson_lefthand': view(first, first_move, first_scale),
+            # in from the corner of the screen and a size down, so the whole thing is in view
+            'firstperson_righthand': view(first, (first_move[0] - 2.5, first_move[1] + 1.5, first_move[2]), first_scale * 0.72),
+            'firstperson_lefthand': view(first, (first_move[0] - 2.5, first_move[1] + 1.5, first_move[2]), first_scale * 0.72),
         }
         for sub in ('items', 'models/item', 'textures/item', 'lang'):
             os.makedirs(f'{ASSETS}/{sub}', exist_ok=True)
