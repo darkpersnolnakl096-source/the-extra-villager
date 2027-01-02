@@ -222,7 +222,7 @@ def toy():
     wood, red, black = (168, 122, 72), (150, 40, 36), (34, 26, 22)
 
     def box(bone, x, y, z, dx, dy, dz, colour, **kw):          # lies side on, so that it reads as a horse
-        box(bone, z, y, x, dz, dy, dx, colour, **kw)
+        m.box(bone, z, y, x, dz, dy, dx, colour, **kw)
     box('root', -2, 4, -6, 4, 5, 11, wood, noise=0.14, top=lambda d, w, h: rect(d, int(w * .35), 0, int(w * .35) + 12, h, red + (255,)))
     box('root', -1.5, 8, -8, 3, 6, 3, wood, noise=0.14)
     box('root', -1.5, 11, -11, 3, 4, 5, wood, noise=0.14,
