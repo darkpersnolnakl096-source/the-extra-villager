@@ -30,6 +30,7 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/out /tmp/f
+          find . -path '*screenshots*' -name '*line_*.png' -exec cp {} /tmp/out/ \;
           mkdir -p /tmp/a
           find . -path '*screenshots*' -name '*anim_*.png' | while read -r p; do cp "$p" "/tmp/a/anim_${p##*anim_}"; done
           [ -n "$(ls /tmp/a)" ] && ffmpeg -loglevel error -framerate 10 -pattern_type glob -i '/tmp/a/*.png' -vf format=yuv420p -crf 20 /tmp/out/anims.mp4 || true

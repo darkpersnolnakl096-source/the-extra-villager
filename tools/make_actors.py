@@ -19,12 +19,13 @@ def shade(c, f):
 
 
 class Model:
-    def __init__(self, name):
+    def __init__(self, name, tw=TW, s=S):
         self.name = name
+        self.tw, self.s = tw, s
         self.bones = []            # dicts, parents first
         self.index = {}
-        self.img = Image.new('RGBA', (TW * S, TH * S))
-        self.glow = Image.new('RGBA', (TW * S, TH * S))
+        self.img = Image.new('RGBA', (tw * s, tw * s))
+        self.glow = Image.new('RGBA', (tw * s, tw * s))
         self.shelf_x = self.shelf_y = self.shelf_h = 0
         self.rng = random.Random(name)
         self.glows = False
@@ -35,12 +36,12 @@ class Model:
                                pivot=pivot, boxes=[]))
 
     def _pack(self, w, h):
-        if self.shelf_x + w > TW:
+        if self.shelf_x + w > self.tw:
             self.shelf_x, self.shelf_y, self.shelf_h = 0, self.shelf_y + self.shelf_h, 0
         at = (self.shelf_x, self.shelf_y)
         self.shelf_x += w
         self.shelf_h = max(self.shelf_h, h)
-        assert self.shelf_y + h <= TH, self.name + ' texture is full'
+        assert self.shelf_y + h <= self.tw, self.name + ' texture is full'
         return at
 
     def box(self, bone, x, y, z, dx, dy, dz, colour, front=None, back=None, side=None, top=None,
@@ -53,25 +54,33 @@ class Model:
         details = {'front': front, 'back': back, 'left': side, 'right': side, 'top': top}
         tint = {'top': 1.14, 'bottom': 0.62, 'left': 0.86, 'front': 1.0, 'right': 0.86, 'back': 0.9}
         for face, (fx, fy, w, h) in faces.items():
-            tile = Image.new('RGBA', (w * S, h * S))
+            tile = Image.new('RGBA', (w * self.s, h * self.s))
             px = tile.load()
             upright = face not in ('top', 'bottom')
-            for j in range(h * S):
-                for i in range(w * S):
+            for j in range(h * self.s):
+                for i in range(w * self.s):
                     f = tint[face] * (1 + self.rng.uniform(-noise, noise))
                     if upright:
-                        f *= 1.06 - 0.16 * j / max(1, h * S - 1)
-                    if i == 0 or j == 0 or i == w * S - 1 or j == h * S - 1:
+                        f *= 1.06 - 0.16 * j / max(1, h * self.s - 1)
+                    if i == 0 or j == 0 or i == w * self.s - 1 or j == h * self.s - 1:
                         f *= 0.87
                     px[i, j] = shade(colour, f)
             if details.get(face):
-                details[face](ImageDraw.Draw(tile), w * S, h * S)
-            self.img.paste(tile, (fx * S, fy * S))
+                details[face](ImageDraw.Draw(tile), w * self.s, h * self.s)
+            self.img.paste(tile, (fx * self.s, fy * self.s))
             if glow:
-                self.glow.paste(tile, (fx * S, fy * S))
+                self.glow.paste(tile, (fx * self.s, fy * self.s))
                 self.glows = True
         self.bones[self.index[bone]]['boxes'].append(
             dict(at=(x, y, z), size=(dx, dy, dz), uv=(u, v), inflate=inflate))
+
+    def sheet(self, bone, x, y, z, dx, dz, paint):
+        """a flat thing seen from above; whatever the painter leaves clear stays clear"""
+        u, v = self._pack(2 * (dx + dz), dz)
+        tile = Image.new('RGBA', (dx * self.s, dz * self.s))
+        paint(ImageDraw.Draw(tile), *tile.size)
+        self.img.paste(tile, ((u + dz) * self.s, v * self.s))
+        self.bones[self.index[bone]]['boxes'].append(dict(at=(x, y, z), size=(dx, 0, dz), uv=(u, v), inflate=0.0, flat=True))
 
 
 # ---------------------------------------------------------------- paint helpers
@@ -824,10 +833,10 @@ ANIMS = {'idle': (idle, 4.0, True), 'walk': (walk, 1.15, True), 'walk_lantern': 
 
 
 # ---------------------------------------------------------------- writing it out
-def export(m):
+def export(m, anim_list=None):
     names = [b['name'] for b in m.bones]
     sampled = {}
-    for an, (fn, length, loop) in ANIMS.items():
+    for an, (fn, length, loop) in (ANIMS if anim_list is None else anim_list).items():
         n = max(24, int(length * 20))
         frames = [fn(i / n) for i in range(n + 1)]
         sampled[an] = (length, loop, frames)
@@ -843,7 +852,7 @@ def export(m):
         boxes = []
         for c in b['boxes']:
             (x, y, z), (dx, dy, dz) = c['at'], c['size']
-            lift = round((len(boxes) * 5 + m.index[b['name']] * 3) % 11 * 0.018, 3)
+            lift = 0.0 if c.get('flat') else round((len(boxes) * 5 + m.index[b['name']] * 3) % 11 * 0.018, 3)
             boxes.append([c['uv'][0], c['uv'][1], o[0] - (x + dx), o[1] - (y + dy), z - o[2], dx, dy, dz, c['inflate'] + lift])
         parts.append(dict(name=b['name'], parent=b['parent'], pivot=pivot, rot=[0, 0, 0], boxes=boxes))
 
@@ -867,7 +876,7 @@ def export(m):
 
     os.makedirs(ASSETS + '/actors', exist_ok=True)
     os.makedirs(ASSETS + '/textures/entity', exist_ok=True)
-    json.dump(dict(tw=TW, th=TH, glow=m.glows, parts=parts, anims=anims),
+    json.dump(dict(tw=m.tw, th=m.tw, glow=m.glows, parts=parts, anims=anims),
               open(f'{ASSETS}/actors/{m.name}.json', 'w'), separators=(',', ':'))
     m.img.save(f'{ASSETS}/textures/entity/{m.name}.png')
     if m.glows:
@@ -910,9 +919,9 @@ def bbmodel(m, sampled, names):
     m.img.save(buf, 'PNG')
     os.makedirs(HERE + '/models', exist_ok=True)
     json.dump(dict(meta=dict(format_version='4.10', model_format='free', box_uv=True), name=m.name,
-                   resolution=dict(width=TW, height=TH), elements=elements, outliner=[g for g, b in zip(groups, m.bones) if b['parent'] < 0],
-                   textures=[dict(name=m.name + '.png', uuid=uid('tex'), width=TW * S, height=TH * S, uv_width=TW,
-                                  uv_height=TH, source='data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode())],
+                   resolution=dict(width=m.tw, height=m.tw), elements=elements, outliner=[g for g, b in zip(groups, m.bones) if b['parent'] < 0],
+                   textures=[dict(name=m.name + '.png', uuid=uid('tex'), width=m.tw * m.s, height=m.tw * m.s, uv_width=m.tw,
+                                  uv_height=m.tw, source='data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode())],
                    animations=animations),
               open(f'{HERE}/models/{m.name}.bbmodel', 'w'), separators=(',', ':'))
 

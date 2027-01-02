@@ -1,8 +1,12 @@
 package dev.dark.extravillager;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -33,8 +37,36 @@ public class ActorEntity extends PathfinderMob {
         return PathfinderMob.createMobAttributes().add(Attributes.MAX_HEALTH, 20).add(Attributes.MOVEMENT_SPEED, 0.4);
     }
 
+    /** A thing lying about rather than a person: it stays put and cannot be shoved or broken. */
+    public boolean isEvidence() {
+        return BuiltInRegistries.ENTITY_TYPE.getKey(getType()).getPath().startsWith("ev_");
+    }
+
+    @Override
+    public boolean isPushable() {
+        return !isEvidence() && super.isPushable();
+    }
+
+    @Override
+    protected void pushEntities() {
+        if (!isEvidence()) {
+            super.pushEntities();
+        }
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (isEvidence() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return false;
+        }
+        return super.hurtServer(level, source, amount);
+    }
+
     @Override
     protected void registerGoals() {
+        if (isEvidence()) {
+            return;
+        }
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(5, new RandomStrollGoal(this, 0.5));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));

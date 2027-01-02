@@ -13,7 +13,9 @@ public class ActorModel extends EntityModel<ActorState> {
         super(root);
         this.geo = geo;
         this.parts = geo.bind(root);
-        this.head = parts[geo.part("head")];
+        // evidence has no head
+        this.head = geo.parts.stream().anyMatch(p -> p.get("name").getAsString().equals("head"))
+                ? parts[geo.part("head")] : null;
     }
 
     @Override
@@ -26,6 +28,9 @@ public class ActorModel extends EntityModel<ActorState> {
         if (state.anim.isEmpty()) {
             boolean walking = state.walkAnimationSpeed > 0.05F;
             Geo.Anim stroll = geo.anims.get(walking ? "walk" : "idle");
+            if (stroll == null || head == null) {
+                return;
+            }
             // one stride for every nine and a half units the legs have travelled
             play(stroll, walking ? state.walkAnimationPos / 9.4F * stroll.length() : state.ageInTicks / 20.0F, 1.0F);
             head.yRot += state.yRot * ((float) Math.PI / 180.0F);
